@@ -62,6 +62,18 @@ function gorselYedek(img){
  img.removeAttribute('srcset');
  img.src=kalan[0];
 }
+/* Ziyaretçi olayları: Umami Cloud (çerezsiz, kişisel veri yok). Panel: cloud.umami.is.
+   olay('Ad',{ozellik}) sayaç henüz yüklenmediyse sırada bekler; reklam engelleyici sayacı
+   engellerse sessizce düşer, siteyi hiç etkilemez. */
+const _olaySira=[];
+function olay(ad,veri){try{if(window.umami&&umami.track)umami.track(ad,veri);else if(_olaySira.length<30)_olaySira.push([ad,veri])}catch(e){}}
+(()=>{let n=0;const bosalt=()=>{if(window.umami&&umami.track){_olaySira.splice(0).forEach(([a,v])=>{try{umami.track(a,v)}catch(e){}})}else if(++n<15)setTimeout(bosalt,1000)};
+ addEventListener('load',bosalt)})();
+const SAYFA_ADI=({'':'Ana sayfa',index:'Ana sayfa',urunler:'Ürünler',tablolar:'Tablolar',iletisim:'İletişim',tur:'Dijital tur'})[location.pathname.split('/').pop().replace(/\.html$/,'')]||location.pathname;
+/* Sitedeki her WhatsApp bağlantısı (sağ alttaki düğme, alt bilgi, iletişim). Kendi olayını
+   ayrıca gönderen bağlantılar data-olay-yok taşır. */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');
+ if(a&&!a.hasAttribute('data-olay-yok'))olay("WhatsApp'a tıklandı",{sayfa:SAYFA_ADI})},true);
 const depo={al(k,v){try{return JSON.parse(localStorage.getItem(k)||v)}catch(e){return JSON.parse(v)}},yaz(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const WA_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.3 5.2 4.6 1.9.8 2.7.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5l-.2-.3z"/></svg>';
 const OYNAT_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5.2v13.6a1 1 0 0 0 1.53.85l10.7-6.8a1 1 0 0 0 0-1.7L9.93 4.35A1 1 0 0 0 8.4 5.2z"/></svg>';
@@ -77,7 +89,8 @@ function filmKur(){
  _filmVid=_filmKat.querySelector('video');
  _filmKat.addEventListener('click',e=>{if(e.target===_filmKat)filmKapat()});
  _filmKat.querySelector('.film-kapat').addEventListener('click',filmKapat);
- _filmVid.addEventListener('ended',filmKapat);
+ _filmVid.addEventListener('playing',()=>{if(!_filmVid._sayildi){_filmVid._sayildi=1;olay('Tanıtım filmi başladı')}});
+ _filmVid.addEventListener('ended',()=>{olay('Tanıtım filmi sonuna kadar izlendi');filmKapat()});
  document.body.append(_filmKat);
 }
 function filmAc(){
@@ -189,6 +202,7 @@ function canliBaslat(yer){
  _canliKat.querySelector('.canli-alt a').href=y.yt;
  const kutu=_canliKat.querySelector('.canli-oynatici');
  _canliSira++;canliTemizle(kutu);canliHls(kutu,_canliSira,y);
+ olay('Canlı yayın açıldı',{yer:_canliYer==='medine'?'Medine':'Mekke'});
  /* telefonun kilit ekranında ve bildirimde yayının adı ve fotoğrafı görünür */
  if('mediaSession' in navigator&&window.MediaMetadata){try{navigator.mediaSession.metadata=new MediaMetadata({
   title:y.ad+' · Canlı yayın',artist:y.alt.split(' · ')[0],album:'İstanbul Hac Umre Hediyelik',
@@ -233,7 +247,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){filmKapat();canliKapat()}});
 const Sepet={
  al(){return depo.al('hu_sepet','{}')},
  yaz(s){depo.yaz('hu_sepet',s);Sepet.ciz();document.dispatchEvent(new CustomEvent('sepet'))},
- ekle(id,n=1){const s=Sepet.al();s[id]=(s[id]||0)+n;if(s[id]<=0)delete s[id];Sepet.yaz(s)},
+ ekle(id,n=1){const s=Sepet.al(),once=s[id]||0;s[id]=once+n;if(s[id]<=0)delete s[id];Sepet.yaz(s);
+  if(!once&&n>0){const u=typeof URUNLER!=='undefined'&&URUNLER.find(x=>x.id===id);olay('Sepete eklendi',{urun:u?u.ad:id})}},
  kaldir(id){const s=Sepet.al();delete s[id];Sepet.yaz(s)},
  bosalt(){Sepet.yaz({})},
  adet(id){return Sepet.al()[id]||0},
@@ -244,7 +259,7 @@ const Sepet={
  ozet(){const c=Sepet.cesit(),n=Sepet.sayi();return c===n?`${n} ürün`:`${c} çeşit · ${n} adet`},
  waMetin(){const k=Sepet.kalemler();let t='Merhaba, sitenizden sepetimi hazırladım. Aşağıdaki ürünler için stok ve fiyat bilgisi almak istiyorum:\n\n';
   k.forEach(({u,n})=>{t+=`• ${u.ad} × ${n} — ${TL(u.fiyat*n)}\n`});return t+`\nAra toplam: ${TL(Sepet.toplam())}`},
- gonder(){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(Sepet.waMetin()),'_blank','noopener')},
+ gonder(){olay("Sepet WhatsApp'tan gönderildi",{cesit:Sepet.cesit()});window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(Sepet.waMetin()),'_blank','noopener')},
  ciz(){
   const n=Sepet.sayi(),btn=document.querySelector('.sepetbtn');
   if(btn){const b=btn.querySelector('b');if(b.textContent!=String(n)&&n>0){b.classList.remove('yeni');void b.offsetWidth;b.classList.add('yeni')}b.textContent=n;b.classList.toggle('var',n>0);btn.classList.toggle('dolu',n>0);btn.setAttribute('aria-label',n?`Sepetim, ${Sepet.ozet()}`:'Sepetim, boş')}

@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d15c5990-fcad-4725-849d-5ab605a0df60" data-domains="istanbulhacumre.com"></script>
 <script src="assets/js/lenis.min.js" defer></script>
 <style>
 .kap{padding-inline:max(20px,5vw)}
@@ -685,6 +686,7 @@ document.addEventListener('sepet',()=>{ if(!BY.hidden)byDurum(); });
 document.getElementById('buyutSor').addEventListener('click',()=>{
  const u=byListe[bySira]; if(!u)return;
  const m='Merhaba, bu ürün hakkında bilgi almak istiyorum:\n'+u.ad+(u.kod?(' ('+u.kod+')'):'')+'\n'+TL(u.fiyat);
+ olay("Ürün WhatsApp'tan soruldu",{urun:u.ad});
  open('https://wa.me/905551044040?text='+encodeURIComponent(m),'_blank','noopener'); });
 
 function durum(){

@@ -25,6 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.myikas.com">
 <link rel="stylesheet" href="site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d15c5990-fcad-4725-849d-5ab605a0df60" data-domains="istanbulhacumre.com"></script>
 <script src="assets/js/lenis.min.js" defer></script>
 <style>
 [hidden]{display:none !important}
@@ -532,6 +533,7 @@ yapisBak();
 let pencere = null, oncekiOdak = null;
 function pencereyiAc(id){
   const e = ESERLER.find(x => x.id === id); if (!e) return;
+  olay('Tablo incelendi', { eser: e.ad + ' (' + e.id + ')' });
   oncekiOdak = document.activeElement;
   if (!pencere){
     pencere = document.createElement('div'); pencere.className = 'pencere';
@@ -552,13 +554,14 @@ function pencereyiAc(id){
         (olcuYazi(e) ? '<span class="olcu">' + (e.olcu && e.olcu.length > 1 ? 'Ölçü seçenekleri: ' : 'Ölçü: ') + kacis(olcuYazi(e)) + '</span>' : '') +
         '<div class="fi metal metal-yazi" data-isik>' + fiyatYazi(e) + '</div>' +
         '<div class="dug">' +
-          '<a class="btn wa" href="https://wa.me/' + WA + '?text=' + encodeURIComponent(waMetin(e)) + '" target="_blank" rel="noopener">Sipariş ver</a>' +
+          '<a class="btn wa" data-olay-yok href="https://wa.me/' + WA + '?text=' + encodeURIComponent(waMetin(e)) + '" target="_blank" rel="noopener">Sipariş ver</a>' +
           '<a class="btn cam" href="tel:' + MAGAZA.telLink.replace('tel:', '') + '">Arayın</a>' +
         '</div>' +
       '</div>' +
     '</div>';
   pencere.querySelector('.pencere-x').addEventListener('click', pencereyiKapat);
   pencere.querySelector('.btn.wa').insertAdjacentHTML('afterbegin', WA_SVG);
+  pencere.querySelector('.btn.wa').addEventListener('click', () => olay("Tablo WhatsApp'tan soruldu", { eser: e.ad + ' (' + e.id + ')' }));
   pencere.hidden = false;
   document.documentElement.classList.add('kilit'); try { window.lenis && lenis.stop(); } catch (x){}
   pencere.querySelector('.pencere-x').focus();

@@ -25,6 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d15c5990-fcad-4725-849d-5ab605a0df60" data-domains="istanbulhacumre.com"></script>
 <script src="assets/js/lenis.min.js" defer></script>
 <style>
 :root{
@@ -1190,8 +1191,14 @@ document.getElementById('eksik-btn').addEventListener('click',()=>{
   const metin='Merhaba, umre hazırlığı için ihtiyaç listem ('+kim+'):\n\n'
     +secilenler.map(m=>'• '+m).join('\n')
     +'\n\nBunlardan hangileri mağazanızda var, bilgi verebilir misiniz?';
+  olay("Tur ihtiyaç listesi WhatsApp'tan gönderildi",{madde:secilenler.length});
   window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(metin),'_blank','noopener');
 });
+/* Turda geçen süre: yalnız sayfa ekrandayken sayılır; 1, 3, 5, 10 ve 20. dakikalar dolunca
+   birer kez bildirilir. Umami'de 'Dijital turda geçen süre' olayının 'en_az' değerine bakılır. */
+(()=>{const esik=[1,3,5,10,20];let sn=0,i=0;const t=setInterval(()=>{if(document.hidden)return;sn+=5;
+  while(i<esik.length&&sn>=esik[i]*60){olay('Dijital turda geçen süre',{en_az:esik[i]+' dk'});i++}
+  if(i>=esik.length)clearInterval(t)},5000)})();
 
 
 /* ===== Kumaş kartları ===== */
@@ -1427,10 +1434,11 @@ akisKur();
  perde.addEventListener('click',oynat);
  v.addEventListener('click',oynat);
  D.querySelector('.s-oynat').addEventListener('click',oynat);
+ v.addEventListener('playing',()=>{if(!v._sayildi){v._sayildi=1;olay('Mekke 1880 videosu başladı')}});
  v.addEventListener('playing',()=>{F.classList.add('oynuyor','basladi');F.classList.remove('yukleniyor');nesidKis();sakinlesBasla()});
  v.addEventListener('waiting',()=>F.classList.add('yukleniyor'));
  v.addEventListener('pause',()=>{F.classList.remove('oynuyor','yukleniyor');uyan()});
- v.addEventListener('ended',()=>{F.classList.remove('oynuyor','basladi');yazi.textContent='Yeniden izleyin';F.classList.add('bitti');v.currentTime=0});
+ v.addEventListener('ended',()=>{olay('Mekke 1880 videosu sonuna kadar izlendi');F.classList.remove('oynuyor','basladi');yazi.textContent='Yeniden izleyin';F.classList.add('bitti');v.currentTime=0});
  v.addEventListener('loadedmetadata',()=>{toplam.textContent=fmt(v.duration)});
  v.addEventListener('timeupdate',()=>{sure.textContent=fmt(v.currentTime);if(!cizgi.classList.contains('tutuyor'))ciz(v.currentTime/(v.duration||1))});
  v.addEventListener('progress',()=>{try{if(v.buffered.length)F.style.setProperty('--yuk',(v.buffered.end(v.buffered.length-1)/(v.duration||1)*100).toFixed(1)+'%')}catch(e){}});
