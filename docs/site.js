@@ -66,7 +66,7 @@ function gorselYedek(img){
    olay('Ad',{ozellik}) sayaç henüz yüklenmediyse sırada bekler; reklam engelleyici sayacı
    engellerse sessizce düşer, siteyi hiç etkilemez. */
 const _olaySira=[];
-function olay(ad,veri){sayac(ad,veri&&Object.values(veri)[0]);try{if(window.umami&&umami.track)umami.track(ad,veri);else if(_olaySira.length<30)_olaySira.push([ad,veri])}catch(e){}}
+function olay(ad,veri,ek){sayac(ad,veri&&Object.values(veri)[0],ek);try{if(window.umami&&umami.track)umami.track(ad,veri);else if(_olaySira.length<30)_olaySira.push([ad,veri])}catch(e){}}
 (()=>{let n=0;const bosalt=()=>{if(window.umami&&umami.track){_olaySira.splice(0).forEach(([a,v])=>{try{umami.track(a,v)}catch(e){}})}else if(++n<15)setTimeout(bosalt,1000)};
  addEventListener('load',bosalt)})();
 const SAYFA_ADI=({'':'Ana sayfa',index:'Ana sayfa',urunler:'Ürünler',tablolar:'Tablolar',iletisim:'İletişim',tur:'Dijital tur'})[location.pathname.split('/').pop().replace(/\.html$/,'')]||location.pathname;
@@ -74,9 +74,12 @@ const SAYFA_ADI=({'':'Ana sayfa',index:'Ana sayfa',urunler:'Ürünler',tablolar:
    sayfasını besler. Çerez yok; yalnız gerçek sitede ve beş müşteri sayfasında çalışır. Sayfa açıkken dakikada
    bir "nabız" gider: /analiz'deki "Şu an sitede" sayısı buradan gelir. */
 const SAYAC='https://hacumre-analiz.analiz-sayac.workers.dev/o';
-function sayac(a,d){
+const CIHAZ=(()=>{const u=navigator.userAgent;
+ if(/iPad|Tablet|PlayBook|Silk/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)||(/Android/i.test(u)&&!/Mobile/i.test(u)))return'Tablet';
+ return /Mobi|iPhone|iPod|Android/i.test(u)?'Telefon':'Bilgisayar'})();
+function sayac(a,d,ek){
  if(!/^(www\.)?istanbulhacumre\.com$/.test(location.hostname)||SAYFA_ADI.charAt(0)==='/')return;
- try{const b=JSON.stringify({a,s:SAYFA_ADI,d:d==null?undefined:String(d)});
+ try{const b=JSON.stringify(Object.assign({a,s:SAYFA_ADI,c:CIHAZ,d:d==null?undefined:String(d)},ek));
   if(!(navigator.sendBeacon&&navigator.sendBeacon(SAYAC,b)))fetch(SAYAC,{method:'POST',body:b,keepalive:true,mode:'no-cors'})}catch(e){}}
 sayac('Sayfa görüntülendi');
 setInterval(()=>{if(!document.hidden)sayac('Nabız')},60000);
@@ -254,10 +257,16 @@ function canliKapat(){
 }
 addEventListener('popstate',()=>{if(_canliGecmis){_canliGecmis=false;canliKapat()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){filmKapat();canliKapat()}});
+/* Sepet tutarı: sepet bu sekmede şimdiye kadarki en yüksek tutarını aştığında (art arda
+   tıklamalar 1,5 sn beklenip tek kayıt olur) /analiz'deki "oluşturulan en yüksek sepet" için gider. */
+let _sepetBekle=null;
+function sepetTutarIzle(){clearTimeout(_sepetBekle);_sepetBekle=setTimeout(()=>{try{
+ if(typeof URUNLER==='undefined')return;const t=Sepet.toplam();let en=0;try{en=+sessionStorage.getItem('hu-sepet-en')||0}catch(e){}
+ if(t>en){try{sessionStorage.setItem('hu-sepet-en',t)}catch(e){}sayac('Sepet tutarı',Sepet.cesit(),{t,x:Sepet.icerik()})}}catch(e){}},1500)}
 /* Sepet */
 const Sepet={
  al(){return depo.al('hu_sepet','{}')},
- yaz(s){depo.yaz('hu_sepet',s);Sepet.ciz();document.dispatchEvent(new CustomEvent('sepet'))},
+ yaz(s){depo.yaz('hu_sepet',s);Sepet.ciz();document.dispatchEvent(new CustomEvent('sepet'));sepetTutarIzle()},
  ekle(id,n=1){const s=Sepet.al(),once=s[id]||0;s[id]=once+n;if(s[id]<=0)delete s[id];Sepet.yaz(s);
   if(!once&&n>0){const u=typeof URUNLER!=='undefined'&&URUNLER.find(x=>x.id===id);olay('Sepete eklendi',{urun:u?u.ad:id})}},
  kaldir(id){const s=Sepet.al();delete s[id];Sepet.yaz(s)},
@@ -270,7 +279,8 @@ const Sepet={
  ozet(){const c=Sepet.cesit(),n=Sepet.sayi();return c===n?`${n} ürün`:`${c} çeşit · ${n} adet`},
  waMetin(){const k=Sepet.kalemler();let t='Merhaba, sitenizden sepetimi hazırladım. Aşağıdaki ürünler için stok ve fiyat bilgisi almak istiyorum:\n\n';
   k.forEach(({u,n})=>{t+=`• ${u.ad} × ${n} — ${TL(u.fiyat*n)}\n`});return t+`\nAra toplam: ${TL(Sepet.toplam())}`},
- gonder(){olay("Sepet WhatsApp'tan gönderildi",{cesit:Sepet.cesit()});window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(Sepet.waMetin()),'_blank','noopener')},
+ icerik(){return Sepet.kalemler().map(({u,n})=>u.ad+' ×'+n).join(', ').slice(0,500)},
+ gonder(){olay("Sepet WhatsApp'tan gönderildi",{cesit:Sepet.cesit()},{t:Sepet.toplam(),x:Sepet.icerik()});window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(Sepet.waMetin()),'_blank','noopener')},
  ciz(){
   const n=Sepet.sayi(),btn=document.querySelector('.sepetbtn');
   if(btn){const b=btn.querySelector('b');if(b.textContent!=String(n)&&n>0){b.classList.remove('yeni');void b.offsetWidth;b.classList.add('yeni')}b.textContent=n;b.classList.toggle('var',n>0);btn.classList.toggle('dolu',n>0);btn.setAttribute('aria-label',n?`Sepetim, ${Sepet.ozet()}`:'Sepetim, boş')}

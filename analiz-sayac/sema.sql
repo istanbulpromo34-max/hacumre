@@ -7,7 +7,12 @@ CREATE TABLE IF NOT EXISTS olaylar (
   ziyaretci TEXT NOT NULL,     -- günlük değişen tuzla üretilen özet; IP saklanmaz
   ad TEXT NOT NULL,
   sayfa TEXT,
-  deger TEXT
+  deger TEXT,
+  sehir TEXT,                  -- Cloudflare'in IP'den tahmin ettiği şehir (IP saklanmaz)
+  ulke TEXT,                   -- ülke kodu, ör. TR
+  cihaz TEXT,                  -- Telefon / Tablet / Bilgisayar
+  tutar INTEGER,               -- sepet olaylarında sepetin o anki toplamı (₺)
+  detay TEXT                   -- sepet olaylarında içerik, ör. "Bambu İhram ×2, …"
 );
 CREATE INDEX IF NOT EXISTS olaylar_gun ON olaylar (gun);
 

@@ -20,7 +20,7 @@ const NABIZ = 'Nabız';
 const GORUNTULEME = 'Sayfa görüntülendi';
 const OLAYLAR = new Set([
   GORUNTULEME,
-  'Sepete eklendi', "Sepet WhatsApp'tan gönderildi", "Ürün WhatsApp'tan soruldu",
+  'Sepete eklendi', 'Sepet tutarı', "Sepet WhatsApp'tan gönderildi", "Ürün WhatsApp'tan soruldu",
   'Tablo incelendi', "Tablo WhatsApp'tan soruldu",
   'Tanıtım filmi başladı', 'Tanıtım filmi sonuna kadar izlendi',
   'Mekke 1880 videosu başladı', 'Mekke 1880 videosu sonuna kadar izlendi',
@@ -28,7 +28,16 @@ const OLAYLAR = new Set([
   "Tur ihtiyaç listesi WhatsApp'tan gönderildi", "WhatsApp'a tıklandı",
 ]);
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pingdom|uptime/i;
-const OZET_SURUM = 1;
+const OZET_SURUM = 2;
+const SEPET_GONDER = "Sepet WhatsApp'tan gönderildi";
+const SEPET_OLAYLARI = new Set(['Sepete eklendi', 'Sepet tutarı', SEPET_GONDER]);
+const CIHAZLAR = new Set(['Telefon', 'Tablet', 'Bilgisayar']);
+/* Tarayıcı bildirmezse cihaz türü tarayıcı bilgisinden tahmin edilir */
+function cihazBul(ua) {
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) return 'Tablet';
+  if (/Mobi|iPhone|iPod|Android|Windows Phone/i.test(ua)) return 'Telefon';
+  return 'Bilgisayar';
+}
 const AKTIF_MS = 2 * 60 * 1000;
 
 const gunu = ms => new Date(ms + 3 * 3600 * 1000).toISOString().slice(0, 10); // İstanbul (UTC+3)
@@ -67,6 +76,11 @@ async function olayKaydet(istek, env) {
   if (BOT.test(ua)) return new Response(null, { status: 204 });
   let g; try { g = JSON.parse((await istek.text()).slice(0, 2000)); } catch (e) { return new Response(null, { status: 400 }); }
   const ad = kirp(g.a, 60), sayfa = SAYFALAR.has(g.s) ? g.s : null, deger = kirp(g.d, 120);
+  const cf = istek.cf || {};
+  const sehir = kirp(cf.city, 60), ulke = kirp(cf.country, 2);
+  const cihaz = CIHAZLAR.has(g.c) ? g.c : cihazBul(ua);
+  const t = Number(g.t), tutar = SEPET_OLAYLARI.has(ad) && Number.isFinite(t) && t > 0 && t < 1e7 ? Math.round(t) : null;
+  const detay = SEPET_OLAYLARI.has(ad) ? kirp(g.x, 500) : null;
   if (ad !== NABIZ && !OLAYLAR.has(ad)) return new Response(null, { status: 204 });
 
   const simdi = Date.now(), gun = gunu(simdi);
@@ -77,8 +91,8 @@ async function olayKaydet(istek, env) {
       .bind(ziyaretci, simdi, sayfa),
   ];
   if (ad !== NABIZ) {
-    ifadeler.push(env.DB.prepare('INSERT INTO olaylar (zaman, gun, ziyaretci, ad, sayfa, deger) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-      .bind(simdi, gun, ziyaretci, ad, sayfa, deger));
+    ifadeler.push(env.DB.prepare('INSERT INTO olaylar (zaman, gun, ziyaretci, ad, sayfa, deger, sehir, ulke, cihaz, tutar, detay) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)')
+      .bind(simdi, gun, ziyaretci, ad, sayfa, deger, sehir, ulke, cihaz, tutar, detay));
   }
   await env.DB.batch(ifadeler);
   return new Response(null, { status: 204 });
@@ -86,10 +100,12 @@ async function olayKaydet(istek, env) {
 
 /* ---------- özet ---------- */
 function bosOzet() {
-  return { ziyaretci: 0, goruntuleme: 0, sayfalar: {}, olay: {}, deger: {}, kisiDeger: {}, sepetBirakan: 0 };
+  return { ziyaretci: 0, goruntuleme: 0, sayfalar: {}, olay: {}, deger: {}, kisiDeger: {}, sepetBirakan: 0,
+    sehirler: {}, ulkeler: {}, cihazlar: {}, gonderilenTutar: 0, gonderilenSepet: 0, enYuksekGonderilen: null, enYuksekOlusturulan: null };
 }
 function topla(a, b) { // b'yi a'nın üstüne ekler (iç içe sayılar)
   for (const [k, v] of Object.entries(b)) {
+    if (k.startsWith('enYuksek')) { if (v && (!a[k] || v.tutar > a[k].tutar)) a[k] = v; continue; }
     if (typeof v === 'number') a[k] = (a[k] || 0) + v;
     else if (v && typeof v === 'object') topla(a[k] || (a[k] = {}), v);
   }
@@ -99,9 +115,19 @@ function topla(a, b) { // b'yi a'nın üstüne ekler (iç içe sayılar)
 function gunOzeti(satirlar) {
   const o = bosOzet();
   const herkes = new Set(), sayfaKisi = {}, olayKisi = {}, kisiDeger = {};
-  const ekleyen = new Set(), gonderen = new Set();
-  for (const { ziyaretci: z, ad, sayfa, deger } of satirlar) {
+  const ekleyen = new Set(), gonderen = new Set(), yer = {};
+  const sepetKaydi = x => ({ tutar: x.tutar, detay: x.detay, zaman: x.zaman, sehir: x.sehir, ulke: x.ulke, cihaz: x.cihaz });
+  for (const x of satirlar) {
+    const { ziyaretci: z, ad, sayfa, deger } = x;
     herkes.add(z);
+    if (!yer[z] && (x.ulke || x.cihaz)) yer[z] = x;
+    if (x.tutar && SEPET_OLAYLARI.has(ad)) {
+      if (!o.enYuksekOlusturulan || x.tutar > o.enYuksekOlusturulan.tutar) o.enYuksekOlusturulan = sepetKaydi(x);
+      if (ad === SEPET_GONDER) {
+        o.gonderilenTutar += x.tutar; o.gonderilenSepet++;
+        if (!o.enYuksekGonderilen || x.tutar > o.enYuksekGonderilen.tutar) o.enYuksekGonderilen = sepetKaydi(x);
+      }
+    }
     if (ad === GORUNTULEME) {
       o.goruntuleme++;
       const s = sayfa || 'Diğer';
@@ -127,6 +153,12 @@ function gunOzeti(satirlar) {
     o.kisiDeger[a] = {}; for (const [d, k] of Object.entries(m)) o.kisiDeger[a][d] = k.size;
   }
   for (const z of ekleyen) if (!gonderen.has(z)) o.sepetBirakan++;
+  for (const x of Object.values(yer)) {
+    const ulke = x.ulke || '??', sehir = x.sehir ? x.sehir + (x.ulke && x.ulke !== 'TR' ? ', ' + x.ulke : '') : 'Bilinmiyor';
+    o.ulkeler[ulke] = (o.ulkeler[ulke] || 0) + 1;
+    o.sehirler[sehir] = (o.sehirler[sehir] || 0) + 1;
+    if (x.cihaz) o.cihazlar[x.cihaz] = (o.cihazlar[x.cihaz] || 0) + 1;
+  }
   return o;
 }
 function gunler(bas, son) { // bas..son dahil, 'YYYY-MM-DD'
@@ -164,7 +196,7 @@ async function ozetVer(istek, env) {
     for (const x of r.results) if (x.surum === OZET_SURUM) sakli[x.gun] = JSON.parse(x.veri);
     const eksik = gecmis.filter(g => !sakli[g]);
     if (eksik.length) {
-      const ham = await env.DB.prepare('SELECT gun, ziyaretci, ad, sayfa, deger FROM olaylar WHERE gun >= ?1 AND gun <= ?2')
+      const ham = await env.DB.prepare('SELECT gun, zaman, ziyaretci, ad, sayfa, deger, sehir, ulke, cihaz, tutar, detay FROM olaylar WHERE gun >= ?1 AND gun <= ?2')
         .bind(eksik[0], eksik[eksik.length - 1]).all();
       const gruplu = {}; for (const x of ham.results) (gruplu[x.gun] || (gruplu[x.gun] = [])).push(x);
       const yaz = [];
@@ -176,7 +208,7 @@ async function ozetVer(istek, env) {
     }
   }
   if (liste.includes(bugun)) {
-    const r = await env.DB.prepare('SELECT ziyaretci, ad, sayfa, deger FROM olaylar WHERE gun = ?1').bind(bugun).all();
+    const r = await env.DB.prepare('SELECT zaman, ziyaretci, ad, sayfa, deger, sehir, ulke, cihaz, tutar, detay FROM olaylar WHERE gun = ?1').bind(bugun).all();
     sakli[bugun] = gunOzeti(r.results);
   }
 
@@ -186,7 +218,7 @@ async function ozetVer(istek, env) {
 
   const [aktif, akis] = await env.DB.batch([
     env.DB.prepare('SELECT sayfa, COUNT(*) AS n FROM aktif WHERE zaman > ?1 GROUP BY sayfa').bind(simdi - AKTIF_MS),
-    env.DB.prepare('SELECT zaman, ad, sayfa, deger FROM olaylar ORDER BY id DESC LIMIT 25'),
+    env.DB.prepare('SELECT zaman, ad, sayfa, deger, sehir, ulke, cihaz, tutar FROM olaylar WHERE ad != ?1 ORDER BY id DESC LIMIT 25').bind('Sepet tutarı'),
   ]);
   const simdiSayfa = {}; let simdiToplam = 0;
   for (const x of aktif.results) { simdiSayfa[x.sayfa || 'Diğer'] = x.n; simdiToplam += x.n; }

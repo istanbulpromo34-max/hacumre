@@ -93,6 +93,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .akis time{color:var(--silik);font-variant-numeric:tabular-nums;font-size:13px}
 .akis .sf{color:var(--silik);font-size:12.5px}
 .akis .dg{color:var(--altin2)}
+.enyuksek{background:rgba(6,13,31,.45);border:1px solid rgba(201,162,75,.16);border-radius:14px;padding:12px 14px}
+.enyuksek b{display:block;font:600 24px/1.2 'Hanken Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--altin2)}
+.enyuksek span{font-size:12.5px;color:var(--soluk)}
+.enyuksek p{font-size:13px;color:var(--soluk);margin-top:6px;line-height:1.45}
 .not{font-size:12.5px;color:var(--silik);margin-top:18px;line-height:1.6}
 @media (max-width:860px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.izgara{grid-template-columns:1fr}}
 @media (max-width:420px){.kart{padding:16px}.k{padding:14px}.huni b{font-size:20px}}
@@ -139,12 +143,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <section class="kart" id="video"></section>
   <section class="kart" id="canli"></section>
   <section class="kart" id="wa"></section>
+  <section class="kart" id="konum"></section>
+  <section class="kart" id="cihaz"></section>
   <section class="kart" id="sayfalar"></section>
   <section class="kart" id="akis-kart"><h2><i>⚡</i>Son hareketler</h2><p class="alt">Sitede en son yapılanlar</p><ul class="akis" id="akis"></ul></section>
   <section class="kart genis" id="gunluk-kart" hidden></section>
  </div>
  <p class="not">Sayılar 30 saniyede bir kendiliğinden yenilenir. "Kişi" sayıları günlüktür: aynı kişi farklı günlerde ayrı sayılır. Çerez kullanılmaz, kimlik ya da IP saklanmaz.
-  WhatsApp sayıları düğmeye basanları gösterir; kişinin WhatsApp'ta mesajı gerçekten gönderip göndermediği görünmez. Sayım 29 Kasım 2026'da başladı.</p>
+  Konum, ziyaretçinin internet bağlantısından tahmin edilen yaklaşık şehirdir (mobil hatlarda başka bir şehir görünebilir). WhatsApp sayıları düğmeye basanları gösterir; kişinin WhatsApp'ta mesajı gerçekten gönderip göndermediği görünmez. Sayım 29 Kasım 2026'da başladı.</p>
 </main>
 
 <script>
@@ -203,6 +209,24 @@ function cubuklar(liste, bosYazi) {
   return '<div class="cubuklar">' + liste.map(([ad, n, ek]) =>
     `<div class="cubuk"><span class="ad">${esc(ad)}</span><span class="n">${say(n)}${ek ? ' ' + ek : ''}</span><span class="bar"><i style="width:${n ? Math.max(2, n / en * 100) : 0}%"></i></span></div>`).join('') + '</div>';
 }
+const TLy = n => Math.round(n || 0).toLocaleString('tr-TR') + ' ₺';
+const ULKE = (() => { try { return new Intl.DisplayNames(['tr'], {type: 'region'}); } catch (e) { return null; } })();
+const ulkeAdi = k => !k || k === '??' ? 'Bilinmiyor' : (ULKE ? ULKE.of(k) : k);
+/* Cloudflare şehir adlarını İngilizce harflerle verir; sık görülenler Türkçe yazılır */
+const SEHIR_TR = {Istanbul:'İstanbul',Izmir:'İzmir',Eskisehir:'Eskişehir',Sanliurfa:'Şanlıurfa',Diyarbakir:'Diyarbakır',Mugla:'Muğla',Canakkale:'Çanakkale',
+ Corum:'Çorum',Agri:'Ağrı',Igdir:'Iğdır',Usak:'Uşak',Elazig:'Elazığ',Kirsehir:'Kırşehir',Kirikkale:'Kırıkkale',Kirklareli:'Kırklareli',Tekirdag:'Tekirdağ',
+ Nigde:'Niğde',Nevsehir:'Nevşehir',Bingol:'Bingöl',Mus:'Muş',Gumushane:'Gümüşhane',Karabuk:'Karabük',Duzce:'Düzce',Sirnak:'Şırnak',Bartin:'Bartın',
+ Aydin:'Aydın',Balikesir:'Balıkesir',Kutahya:'Kütahya',Kahramanmaras:'Kahramanmaraş',Adiyaman:'Adıyaman',Umraniye:'Ümraniye',Uskudar:'Üsküdar',
+ Kadikoy:'Kadıköy',Sisli:'Şişli',Beylikduzu:'Beylikdüzü',Bagcilar:'Bağcılar',Gaziosmanpasa:'Gaziosmanpaşa',Kucukcekmece:'Küçükçekmece',
+ Buyukcekmece:'Büyükçekmece',Cekmekoy:'Çekmeköy',Sancaktepe:'Sancaktepe',Sultanbeyli:'Sultanbeyli',Atasehir:'Ataşehir',Bahcelievler:'Bahçelievler',
+ Golcuk:'Gölcük',Cankaya:'Çankaya',Etimesgut:'Etimesgut',Selcuklu:'Selçuklu',Bursa:'Bursa',Konya:'Konya',Ankara:'Ankara',Antalya:'Antalya'};
+const sehirAdi = s => String(s).replace(/^[^,]+/, a => SEHIR_TR[a] || a);
+function enYuksek(x, baslik) {
+  if (!x) return `<h3>${baslik}</h3><p class="bos">Henüz kayıt yok.</p>`;
+  const yer = [x.sehir ? sehirAdi(x.sehir) : null, x.ulke && x.ulke !== 'TR' ? ulkeAdi(x.ulke) : null, x.cihaz].filter(Boolean).join(' · ');
+  const ne = new Date(x.zaman).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul'});
+  return `<h3>${baslik}</h3><div class="enyuksek"><b>${TLy(x.tutar)}</b><span>${esc([yer, ne].filter(Boolean).join(' · '))}</span>${x.detay ? `<p>${esc(x.detay)}</p>` : ''}</div>`;
+}
 const enCok = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n || 8);
 
 function ciz(v) {
@@ -228,7 +252,8 @@ function ciz(v) {
   const ekleyen = kisi(o, 'Sepete eklendi'), gonderen = kisi(o, "Sepet WhatsApp'tan gönderildi");
   $('sepet').innerHTML = `<h2><i>🛍️</i>Sepet</h2><p class="alt">Ürünler sayfasında sepete ekleyenler ve gönderenler</p>
     <div class="huni"><div><b>${say(ekleyen)}</b><span>kişi sepete ürün ekledi</span></div><div><b>${say(gonderen)}</b><span>kişi sepeti WhatsApp'tan gönderdi</span></div><div><b>${say(o.sepetBirakan)}</b><span>kişi ekledi ama göndermedi</span></div></div>
-    <p class="bos">Gönderme oranı: ${yuzde(gonderen, ekleyen)} · Ürün için WhatsApp'tan soran: ${say(kisi(o, "Ürün WhatsApp'tan soruldu"))} kişi</p>
+    <p class="bos">Gönderme oranı: ${yuzde(gonderen, ekleyen)} · Gönderilen ${say(o.gonderilenSepet)} sepetin toplamı: ${TLy(o.gonderilenTutar)} · Ürün için WhatsApp'tan soran: ${say(kisi(o, "Ürün WhatsApp'tan soruldu"))} kişi</p>
+    ${enYuksek(o.enYuksekGonderilen, 'En yüksek gönderilen sepet')}${enYuksek(o.enYuksekOlusturulan, 'En yüksek oluşturulan sepet (gönderilsin ya da gönderilmesin)')}
     <h3>En çok sepete eklenen ürünler</h3>${cubuklar(enCok(o.deger['Sepete eklendi']).map(([a, n]) => [a, n, 'kez']))}
     ${o.deger["Ürün WhatsApp'tan soruldu"] ? '<h3>WhatsApp\'tan sorulan ürünler</h3>' + cubuklar(enCok(o.deger["Ürün WhatsApp'tan soruldu"]).map(([a, n]) => [a, n, 'kez'])) : ''}`;
 
@@ -257,6 +282,13 @@ function ciz(v) {
     ...Object.entries(waNereden).map(([p, n]) => ['WhatsApp düğmesi · ' + p, n])].filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   $('wa').innerHTML = `<h2><i>💬</i>WhatsApp</h2><p class="alt">WhatsApp'ı hangi düğmeyle açtılar</p>${cubuklar(waListe.map(([a, n]) => [a, n, 'kez']))}`;
 
+  /* Konum ve cihaz */
+  const ulkeler = enCok(o.ulkeler, 6);
+  $('konum').innerHTML = `<h2><i>📍</i>Konum</h2><p class="alt">Ziyaretçilerin bağlandığı yaklaşık şehir</p><h3>Şehirler</h3>${cubuklar(enCok(o.sehirler, 10).map(([a, n]) => [sehirAdi(a), n, 'kişi']))}` +
+    (ulkeler.length > 1 || (ulkeler[0] && ulkeler[0][0] !== 'TR') ? '<h3>Ülkeler</h3>' + cubuklar(ulkeler.map(([k, n]) => [ulkeAdi(k), n, 'kişi'])) : '');
+  const cz = o.cihazlar || {}, czT = Object.values(cz).reduce((a, b) => a + b, 0);
+  $('cihaz').innerHTML = `<h2><i>📱</i>Cihaz türü</h2><p class="alt">Siteye hangi cihazla girdiler</p>${cubuklar(['Telefon', 'Bilgisayar', 'Tablet'].filter(k => cz[k]).map(k => [k, cz[k], 'kişi · ' + yuzde(cz[k], czT)]))}`;
+
   /* Sayfalar */
   const sira = ['Ana sayfa', 'Ürünler', 'Tablolar', 'Dijital tur', 'İletişim'];
   const satir = Object.keys(sf).sort((a, b) => (sira.indexOf(a) + 1 || 99) - (sira.indexOf(b) + 1 || 99));
@@ -267,7 +299,7 @@ function ciz(v) {
   $('akis').innerHTML = v.akis.length ? v.akis.map(x => {
     const t = new Date(x.zaman), bugun = tarihAnahtar(t) === v.bugun;
     const z = t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul'});
-    return `<li><time title="${t.toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul'})}">${bugun ? z : t.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', timeZone: 'Europe/Istanbul'})}</time><span>${esc(x.ad)}${x.deger && x.ad !== "WhatsApp'a tıklandı" ? `: <span class="dg">${esc(x.deger)}</span>` : ''} <span class="sf">· ${esc(x.sayfa || '')}</span></span></li>`;
+    return `<li><time title="${t.toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul'})}">${bugun ? z : t.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', timeZone: 'Europe/Istanbul'})}</time><span>${esc(x.ad)}${(dg => dg ? `: <span class="dg">${esc(dg)}</span>` : '')(x.tutar ? TLy(x.tutar) : x.deger && x.ad !== "WhatsApp'a tıklandı" ? x.deger : '')} <span class="sf">· ${esc([x.sayfa, x.sehir && sehirAdi(x.sehir), x.cihaz].filter(Boolean).join(' · '))}</span></span></li>`;
   }).join('') : '<li><span></span><span class="bos">Henüz hareket yok.</span></li>';
 
   /* Günlük grafik */
