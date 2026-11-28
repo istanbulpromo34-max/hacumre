@@ -66,10 +66,21 @@ function gorselYedek(img){
    olay('Ad',{ozellik}) sayaç henüz yüklenmediyse sırada bekler; reklam engelleyici sayacı
    engellerse sessizce düşer, siteyi hiç etkilemez. */
 const _olaySira=[];
-function olay(ad,veri){try{if(window.umami&&umami.track)umami.track(ad,veri);else if(_olaySira.length<30)_olaySira.push([ad,veri])}catch(e){}}
+function olay(ad,veri){sayac(ad,veri&&Object.values(veri)[0]);try{if(window.umami&&umami.track)umami.track(ad,veri);else if(_olaySira.length<30)_olaySira.push([ad,veri])}catch(e){}}
 (()=>{let n=0;const bosalt=()=>{if(window.umami&&umami.track){_olaySira.splice(0).forEach(([a,v])=>{try{umami.track(a,v)}catch(e){}})}else if(++n<15)setTimeout(bosalt,1000)};
  addEventListener('load',bosalt)})();
 const SAYFA_ADI=({'':'Ana sayfa',index:'Ana sayfa',urunler:'Ürünler',tablolar:'Tablolar',iletisim:'İletişim',tur:'Dijital tur'})[location.pathname.split('/').pop().replace(/\.html$/,'')]||location.pathname;
+/* Kendi sayacımız: Cloudflare hesabındaki küçük bir Worker (kaynak: analiz-sayac/), istanbulhacumre.com/analiz
+   sayfasını besler. Çerez yok; yalnız gerçek sitede ve beş müşteri sayfasında çalışır. Sayfa açıkken dakikada
+   bir "nabız" gider: /analiz'deki "Şu an sitede" sayısı buradan gelir. */
+const SAYAC='https://hacumre-analiz.analiz-sayac.workers.dev/o';
+function sayac(a,d){
+ if(!/^(www\.)?istanbulhacumre\.com$/.test(location.hostname)||SAYFA_ADI.charAt(0)==='/')return;
+ try{const b=JSON.stringify({a,s:SAYFA_ADI,d:d==null?undefined:String(d)});
+  if(!(navigator.sendBeacon&&navigator.sendBeacon(SAYAC,b)))fetch(SAYAC,{method:'POST',body:b,keepalive:true,mode:'no-cors'})}catch(e){}}
+sayac('Sayfa görüntülendi');
+setInterval(()=>{if(!document.hidden)sayac('Nabız')},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sayac('Nabız')});
 /* Sitedeki her WhatsApp bağlantısı (sağ alttaki düğme, alt bilgi, iletişim). Kendi olayını
    ayrıca gönderen bağlantılar data-olay-yok taşır. */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');

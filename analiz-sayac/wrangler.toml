@@ -1,0 +1,13 @@
+# İstanbul Hac Umre ziyaretçi sayacı (istanbulhacumre.com/analiz sayfasının verisi).
+# Yayın:  npx wrangler deploy          (bu klasörde)
+# Gizliler (koda yazılmaz):  npx wrangler secret put ANALIZ_SIFRE  /  npx wrangler secret put TUZ
+name = "hacumre-analiz"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hacumre-analiz"
+database_id = "d15a06dc-18f0-4358-a9a9-ad3fa4a6e18c"

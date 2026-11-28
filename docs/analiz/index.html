@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060d1f">
+<title>Site analizi · İstanbul Hac Umre</title>
+<link rel="icon" href="../assets/ikon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../assets/ikon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* /analiz: sitenin ziyaretçi analizi. Veriyi analiz-sayac/ altındaki Cloudflare Worker verir;
+   bu sayfa ne sayaç yükler ne de kendisi sayılır. Şifre yalnız bu cihazda saklanır. */
+:root{--gece:#060d1f;--lac:#0b1630;--lac2:#122347;--cizgi:rgba(201,162,75,.18);--altin:#c9a24b;--altin2:#e6c77a;
+ --yazi:#eae6dc;--soluk:rgba(234,230,220,.62);--silik:rgba(234,230,220,.4);--yesil:#5fd08a;--kirmizi:#e0707a;--r:18px}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--gece);color:var(--yazi);font:15px/1.5 'Hanken Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;
+ background-image:radial-gradient(1200px 500px at 80% -10%,rgba(201,162,75,.10),transparent 60%),radial-gradient(900px 600px at -10% 0%,rgba(18,35,71,.9),transparent 60%)}
+h1,h2,h3{font-family:'Marcellus',serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+.kap{max-width:1180px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left)) 60px}
+/* giriş */
+.giris{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.giris form{width:100%;max-width:360px;background:linear-gradient(180deg,var(--lac2),var(--lac));border:1px solid var(--cizgi);border-radius:24px;padding:30px 26px;text-align:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.giris img{width:56px;height:56px;border-radius:14px;margin-bottom:14px}
+.giris h1{font-size:26px;margin-bottom:6px}
+.giris p{color:var(--soluk);font-size:14px;margin-bottom:20px}
+.giris input{width:100%;height:50px;border-radius:14px;border:1px solid var(--cizgi);background:rgba(6,13,31,.6);color:var(--yazi);font:600 20px/1 'Hanken Grotesk',sans-serif;letter-spacing:.2em;text-align:center;outline:none}
+.giris input:focus{border-color:var(--altin)}
+.giris button{width:100%;height:50px;margin-top:12px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--altin2),var(--altin));color:#1a1406;font-weight:700}
+.giris .hata{color:var(--kirmizi);font-size:14px;min-height:21px;margin:12px 0 0}
+/* üst */
+.ust{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ust h1{font-size:clamp(24px,4vw,32px);flex:1;min-width:200px}
+.ust h1 small{display:block;font:500 13px/1.4 'Hanken Grotesk',sans-serif;color:var(--soluk);letter-spacing:0;margin-top:2px}
+.canli{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soluk)}
+.nokta{width:9px;height:9px;border-radius:50%;background:var(--yesil);box-shadow:0 0 0 0 rgba(95,208,138,.6);animation:nabiz 2s infinite}
+.nokta.hata{background:var(--kirmizi);animation:none}
+@keyframes nabiz{70%{box-shadow:0 0 0 9px rgba(95,208,138,0)}100%{box-shadow:0 0 0 0 rgba(95,208,138,0)}}
+.cikis{border:1px solid var(--cizgi);background:none;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--soluk)}
+.araliklar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px;scrollbar-width:none}
+.araliklar::-webkit-scrollbar{display:none}
+.araliklar button{flex:none;border:1px solid var(--cizgi);background:rgba(18,35,71,.5);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--soluk)}
+.araliklar button[aria-pressed=true]{background:linear-gradient(180deg,var(--altin2),var(--altin));color:#1a1406;border-color:transparent;font-weight:700}
+/* göstergeler */
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.k{background:linear-gradient(180deg,var(--lac2),var(--lac));border:1px solid var(--cizgi);border-radius:var(--r);padding:16px 18px}
+.k b{display:block;font:600 clamp(28px,4vw,38px)/1.1 'Hanken Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--altin2)}
+.k span{font-size:13px;color:var(--soluk)}
+.k.simdi b{color:var(--yesil)}
+.k em{display:block;font-style:normal;font-size:12px;color:var(--silik);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kart{background:linear-gradient(180deg,rgba(18,35,71,.85),rgba(11,22,48,.85));border:1px solid var(--cizgi);border-radius:var(--r);padding:20px;min-width:0}
+.kart.genis{grid-column:1/-1}
+.kart h2{font-size:21px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.kart h2 i{font-style:normal;font-size:18px}
+.kart>p.alt{font-size:13px;color:var(--silik);margin-bottom:14px}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.s{background:rgba(6,13,31,.45);border:1px solid rgba(201,162,75,.1);border-radius:14px;padding:12px 14px}
+.s b{display:block;font:600 26px/1.15 'Hanken Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--yazi)}
+.s span{font-size:12.5px;color:var(--soluk);line-height:1.35;display:block}
+.s.vurgu b{color:var(--altin2)}
+.s.uyari b{color:#f0b37a}
+h3{font-size:15px;color:var(--altin2);margin:16px 0 8px;font-family:'Hanken Grotesk',sans-serif;font-weight:600;letter-spacing:.02em}
+.cubuklar{display:grid;gap:7px}
+.cubuk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px}
+.cubuk .ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cubuk .n{font-variant-numeric:tabular-nums;color:var(--soluk);font-size:13px}
+.cubuk .bar{grid-column:1/-1;height:7px;border-radius:99px;background:rgba(234,230,220,.07);overflow:hidden}
+.cubuk .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--altin),var(--altin2));transition:width .5s}
+.bos{color:var(--silik);font-size:13.5px}
+.huni{display:flex;align-items:stretch;gap:8px;margin:4px 0 6px}
+.huni div{flex:1;border-radius:12px;padding:10px 12px;background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.2)}
+.huni div:nth-child(2){background:rgba(95,208,138,.1);border-color:rgba(95,208,138,.25)}
+.huni div:nth-child(3){background:rgba(240,179,122,.1);border-color:rgba(240,179,122,.25)}
+.huni b{font:600 24px/1.1 'Hanken Grotesk',sans-serif;font-variant-numeric:tabular-nums;display:block}
+.huni span{font-size:12px;color:var(--soluk)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(234,230,220,.07)}
+th{font-weight:500;color:var(--silik);font-size:12.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.gunluk{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:6px}
+.gunluk div{flex:1;min-width:3px;background:linear-gradient(180deg,var(--altin2),rgba(201,162,75,.35));border-radius:4px 4px 0 0;position:relative}
+.gunluk div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--lac2);border:1px solid var(--cizgi);padding:3px 7px;border-radius:6px;font-size:12px;white-space:nowrap;margin-bottom:4px}
+.gunluk-alt{display:flex;justify-content:space-between;font-size:11.5px;color:var(--silik);margin-top:6px}
+.akis{list-style:none;padding:0;display:grid;gap:2px;max-height:430px;overflow:auto}
+.akis li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;padding:8px 4px;border-bottom:1px solid rgba(234,230,220,.06);font-size:14px}
+.akis time{color:var(--silik);font-variant-numeric:tabular-nums;font-size:13px}
+.akis .sf{color:var(--silik);font-size:12.5px}
+.akis .dg{color:var(--altin2)}
+.not{font-size:12.5px;color:var(--silik);margin-top:18px;line-height:1.6}
+@media (max-width:860px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.izgara{grid-template-columns:1fr}}
+@media (max-width:420px){.kart{padding:16px}.k{padding:14px}.huni b{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.nokta{animation:none}.cubuk .bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="giris" id="giris" hidden>
+ <form id="giris-form" autocomplete="off">
+  <img src="../assets/ikon-180.png" alt="">
+  <h1>Site analizi</h1>
+  <p>istanbulhacumre.com ziyaretçi analizi. Devam etmek için şifreyi girin.</p>
+  <input id="sifre" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Şifre" required>
+  <button type="submit">Giriş</button>
+  <p class="hata" id="giris-hata" role="alert"></p>
+ </form>
+</div>
+
+<main class="kap" id="panel" hidden>
+ <header class="ust">
+  <h1>Site analizi<small>istanbulhacumre.com · <span id="aralik-yazi">Bugün</span></small></h1>
+  <span class="canli"><i class="nokta" id="nokta"></i><span id="guncel">Yükleniyor…</span></span>
+  <button class="cikis" type="button" id="cikis">Çıkış</button>
+ </header>
+ <nav class="araliklar" aria-label="Tarih aralığı">
+  <button type="button" data-a="bugun" aria-pressed="true">Bugün</button>
+  <button type="button" data-a="dun" aria-pressed="false">Dün</button>
+  <button type="button" data-a="7" aria-pressed="false">Son 7 gün</button>
+  <button type="button" data-a="30" aria-pressed="false">Son 30 gün</button>
+  <button type="button" data-a="tum" aria-pressed="false">Tümü</button>
+ </nav>
+
+ <section class="kpi" aria-label="Özet">
+  <div class="k simdi"><b id="k-simdi">–</b><span>Şu an sitede</span><em id="k-simdi-alt"></em></div>
+  <div class="k"><b id="k-ziyaretci">–</b><span>Ziyaretçi</span></div>
+  <div class="k"><b id="k-goruntuleme">–</b><span>Sayfa görüntüleme</span></div>
+  <div class="k"><b id="k-wa">–</b><span>WhatsApp'a tıklama</span></div>
+ </section>
+
+ <div class="izgara">
+  <section class="kart" id="tur"></section>
+  <section class="kart" id="sepet"></section>
+  <section class="kart" id="tablo"></section>
+  <section class="kart" id="video"></section>
+  <section class="kart" id="canli"></section>
+  <section class="kart" id="wa"></section>
+  <section class="kart" id="sayfalar"></section>
+  <section class="kart" id="akis-kart"><h2><i>⚡</i>Son hareketler</h2><p class="alt">Sitede en son yapılanlar</p><ul class="akis" id="akis"></ul></section>
+  <section class="kart genis" id="gunluk-kart" hidden></section>
+ </div>
+ <p class="not">Sayılar 30 saniyede bir kendiliğinden yenilenir. "Kişi" sayıları günlüktür: aynı kişi farklı günlerde ayrı sayılır. Çerez kullanılmaz, kimlik ya da IP saklanmaz.
+  WhatsApp sayıları düğmeye basanları gösterir; kişinin WhatsApp'ta mesajı gerçekten gönderip göndermediği görünmez. Sayım 29 Kasım 2026'da başladı.</p>
+</main>
+
+<script>
+const API = 'https://hacumre-analiz.analiz-sayac.workers.dev';
+const ARALIK_ADI = {bugun:'Bugün', dun:'Dün', '7':'Son 7 gün', '30':'Son 30 gün', tum:'Tüm zamanlar'};
+const WA_OLAYLAR = ["Sepet WhatsApp'tan gönderildi","Ürün WhatsApp'tan soruldu","Tablo WhatsApp'tan soruldu","Tur ihtiyaç listesi WhatsApp'tan gönderildi","WhatsApp'a tıklandı"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say = n => (n || 0).toLocaleString('tr-TR');
+const yuzde = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+let sifre = null, aralik = 'bugun', zamanlayici = null, istekNo = 0;
+try { sifre = localStorage.getItem('analiz-sifre'); aralik = localStorage.getItem('analiz-aralik') || 'bugun'; } catch (e) {}
+
+function girisGoster(hata) { $('panel').hidden = true; $('giris').hidden = false; $('giris-hata').textContent = hata || ''; $('sifre').value = ''; setTimeout(() => $('sifre').focus(), 50); }
+function panelGoster() { $('giris').hidden = true; $('panel').hidden = false; }
+
+async function getir(ilk) {
+  const no = ++istekNo;
+  try {
+    const r = await fetch(API + '/ozet?aralik=' + encodeURIComponent(aralik), { headers: { 'X-Sifre': sifre }, cache: 'no-store' });
+    const v = await r.json().catch(() => ({}));
+    if (no !== istekNo) return;
+    if (r.status === 401) { cikis(); girisGoster(v.hata || 'Şifre yanlış.'); return; }
+    if (!r.ok) throw new Error(v.hata || 'Sunucu yanıt vermedi');
+    if (ilk) { try { localStorage.setItem('analiz-sifre', sifre); } catch (e) {} panelGoster(); }
+    ciz(v);
+    $('nokta').classList.remove('hata');
+    $('guncel').textContent = 'Canlı · ' + new Date().toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  } catch (e) {
+    if (ilk && $('panel').hidden) { girisGoster(e.message === 'Failed to fetch' ? 'Bağlantı kurulamadı. İnternetinizi kontrol edin.' : e.message); return; }
+    $('nokta').classList.add('hata'); $('guncel').textContent = 'Bağlantı yok, yeniden deneniyor';
+  }
+}
+function zamanla() { clearInterval(zamanlayici); zamanlayici = setInterval(() => { if (!document.hidden) getir(); }, 30000); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && sifre) getir(); });
+function cikis() { sifre = null; clearInterval(zamanlayici); try { localStorage.removeItem('analiz-sifre'); } catch (e) {} }
+
+$('giris-form').addEventListener('submit', e => { e.preventDefault(); sifre = $('sifre').value.trim(); if (!sifre) return; $('giris-hata').textContent = 'Kontrol ediliyor…'; getir(true).then(zamanla); });
+$('cikis').addEventListener('click', () => { cikis(); girisGoster(); });
+document.querySelectorAll('.araliklar button').forEach(b => {
+  b.setAttribute('aria-pressed', b.dataset.a === aralik);
+  b.addEventListener('click', () => {
+    aralik = b.dataset.a; try { localStorage.setItem('analiz-aralik', aralik); } catch (e) {}
+    document.querySelectorAll('.araliklar button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    getir();
+  });
+});
+
+/* ---------- çizim ---------- */
+const kisi = (o, ad) => (o.olay[ad] && o.olay[ad].kisi) || 0;
+const kez = (o, ad) => (o.olay[ad] && o.olay[ad].kez) || 0;
+const s = (n, yazi, cls) => `<div class="s ${cls || ''}"><b>${say(n)}</b><span>${yazi}</span></div>`;
+function cubuklar(liste, bosYazi) {
+  if (!liste.length) return `<p class="bos">${bosYazi || 'Henüz kayıt yok.'}</p>`;
+  const en = Math.max(...liste.map(x => x[1]), 1);
+  return '<div class="cubuklar">' + liste.map(([ad, n, ek]) =>
+    `<div class="cubuk"><span class="ad">${esc(ad)}</span><span class="n">${say(n)}${ek ? ' ' + ek : ''}</span><span class="bar"><i style="width:${n ? Math.max(2, n / en * 100) : 0}%"></i></span></div>`).join('') + '</div>';
+}
+const enCok = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n || 8);
+
+function ciz(v) {
+  const o = v.ozet, sf = o.sayfalar || {};
+  $('aralik-yazi').textContent = ARALIK_ADI[v.aralik] + (v.bas !== v.son ? ` (${tarih(v.bas)} – ${tarih(v.son)})` : v.aralik === 'bugun' || v.aralik === 'dun' ? ` · ${tarih(v.bas)}` : '');
+  $('k-simdi').textContent = say(v.simdi.toplam);
+  $('k-simdi-alt').textContent = Object.entries(v.simdi.sayfalar).map(([p, n]) => `${p} ${n}`).join(' · ') || 'Şu an kimse yok';
+  $('k-ziyaretci').textContent = say(o.ziyaretci);
+  $('k-goruntuleme').textContent = say(o.goruntuleme);
+  $('k-wa').textContent = say(WA_OLAYLAR.reduce((t, a) => t + kez(o, a), 0));
+
+  /* Dijital tur */
+  const turKisi = (sf['Dijital tur'] || {}).ziyaretci || 0, sure = o.kisiDeger['Dijital turda geçen süre'] || {};
+  const en = d => sure[d + ' dk'] || 0;
+  const dilim = [
+    ["1 dakikadan az", Math.max(0, turKisi - en(1))], ['1–3 dakika', Math.max(0, en(1) - en(3))], ['3–5 dakika', Math.max(0, en(3) - en(5))],
+    ['5–10 dakika', Math.max(0, en(5) - en(10))], ['10–20 dakika', Math.max(0, en(10) - en(20))], ['20 dakikadan fazla', en(20)]];
+  $('tur').innerHTML = `<h2><i>🕋</i>Dijital Umre Turu</h2><p class="alt">Turu açanlar ve turda ne kadar kaldıkları</p>
+    <div class="sayilar">${s(turKisi, 'kişi turu açtı', 'vurgu')}${s(en(3), 'kişi 3 dakikadan fazla kaldı')}${s(kisi(o, "Tur ihtiyaç listesi WhatsApp'tan gönderildi"), "kişi ihtiyaç listesini WhatsApp'tan gönderdi")}</div>
+    <h3>Turda geçen süre</h3>${turKisi ? cubuklar(dilim.map(([a, n]) => [a, n, 'kişi'])) : '<p class="bos">Henüz kayıt yok.</p>'}`;
+
+  /* Sepet */
+  const ekleyen = kisi(o, 'Sepete eklendi'), gonderen = kisi(o, "Sepet WhatsApp'tan gönderildi");
+  $('sepet').innerHTML = `<h2><i>🛍️</i>Sepet</h2><p class="alt">Ürünler sayfasında sepete ekleyenler ve gönderenler</p>
+    <div class="huni"><div><b>${say(ekleyen)}</b><span>kişi sepete ürün ekledi</span></div><div><b>${say(gonderen)}</b><span>kişi sepeti WhatsApp'tan gönderdi</span></div><div><b>${say(o.sepetBirakan)}</b><span>kişi ekledi ama göndermedi</span></div></div>
+    <p class="bos">Gönderme oranı: ${yuzde(gonderen, ekleyen)} · Ürün için WhatsApp'tan soran: ${say(kisi(o, "Ürün WhatsApp'tan soruldu"))} kişi</p>
+    <h3>En çok sepete eklenen ürünler</h3>${cubuklar(enCok(o.deger['Sepete eklendi']).map(([a, n]) => [a, n, 'kez']))}
+    ${o.deger["Ürün WhatsApp'tan soruldu"] ? '<h3>WhatsApp\'tan sorulan ürünler</h3>' + cubuklar(enCok(o.deger["Ürün WhatsApp'tan soruldu"]).map(([a, n]) => [a, n, 'kez'])) : ''}`;
+
+  /* Tablolar */
+  $('tablo').innerHTML = `<h2><i>🖼️</i>Tablo eserleri</h2><p class="alt">Tablolar sayfası, incelenen ve sorulan eserler</p>
+    <div class="sayilar">${s((sf['Tablolar'] || {}).ziyaretci, 'kişi Tablolar sayfasına baktı', 'vurgu')}${s(kisi(o, 'Tablo incelendi'), 'kişi eser inceledi')}${s(kisi(o, "Tablo WhatsApp'tan soruldu"), "kişi WhatsApp'tan sordu")}</div>
+    <h3>En çok incelenen eserler</h3>${cubuklar(enCok(o.deger['Tablo incelendi']).map(([a, n]) => [a, n, 'kez']))}
+    <h3>WhatsApp'tan sorulan eserler</h3>${cubuklar(enCok(o.deger["Tablo WhatsApp'tan soruldu"]).map(([a, n]) => [a, n, 'kez']))}`;
+
+  /* Filmler */
+  const fB = kisi(o, 'Tanıtım filmi başladı'), fS = kisi(o, 'Tanıtım filmi sonuna kadar izlendi');
+  const mB = kisi(o, 'Mekke 1880 videosu başladı'), mS = kisi(o, 'Mekke 1880 videosu sonuna kadar izlendi');
+  $('video').innerHTML = `<h2><i>🎬</i>Tanıtım filmi</h2><p class="alt">Mağaza tanıtım filmi (1:38)</p>
+    <div class="sayilar">${s(fB, 'kişi izlemeye başladı', 'vurgu')}${s(fS, 'kişi sonuna kadar izledi')}<div class="s"><b>${yuzde(fS, fB)}</b><span>sonuna kadar izleme oranı</span></div></div>
+    <h3>Dijital turdaki 1880 Mekke videosu</h3><div class="sayilar">${s(mB, 'kişi izlemeye başladı')}${s(mS, 'kişi sonuna kadar izledi')}</div>`;
+
+  /* Canlı yayın */
+  const yer = o.kisiDeger['Canlı yayın açıldı'] || {};
+  $('canli').innerHTML = `<h2><i>📡</i>Canlı yayın</h2><p class="alt">Ana sayfadaki "Canlı yayın" düğmesi</p>
+    <div class="sayilar">${s(kisi(o, 'Canlı yayın açıldı'), 'kişi canlı yayını açtı', 'vurgu')}${s(yer['Mekke'], 'kişi Kâbe-i Muazzama')}${s(yer['Medine'], 'kişi Mescid-i Nebevî')}</div>`;
+
+  /* WhatsApp */
+  const waNereden = o.deger["WhatsApp'a tıklandı"] || {};
+  const waListe = [["Sepeti gönderme", kez(o, "Sepet WhatsApp'tan gönderildi")], ['Ürün sorma', kez(o, "Ürün WhatsApp'tan soruldu")],
+    ['Tablo sorma', kez(o, "Tablo WhatsApp'tan soruldu")], ['Tur ihtiyaç listesi', kez(o, "Tur ihtiyaç listesi WhatsApp'tan gönderildi")],
+    ...Object.entries(waNereden).map(([p, n]) => ['WhatsApp düğmesi · ' + p, n])].filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  $('wa').innerHTML = `<h2><i>💬</i>WhatsApp</h2><p class="alt">WhatsApp'ı hangi düğmeyle açtılar</p>${cubuklar(waListe.map(([a, n]) => [a, n, 'kez']))}`;
+
+  /* Sayfalar */
+  const sira = ['Ana sayfa', 'Ürünler', 'Tablolar', 'Dijital tur', 'İletişim'];
+  const satir = Object.keys(sf).sort((a, b) => (sira.indexOf(a) + 1 || 99) - (sira.indexOf(b) + 1 || 99));
+  $('sayfalar').innerHTML = `<h2><i>📄</i>Sayfalar</h2><p class="alt">Hangi sayfaya kaç kişi baktı</p>` + (satir.length ?
+    `<table><thead><tr><th>Sayfa</th><th class="n">Kişi</th><th class="n">Görüntüleme</th></tr></thead><tbody>${satir.map(p => `<tr><td>${esc(p)}</td><td class="n">${say(sf[p].ziyaretci)}</td><td class="n">${say(sf[p].goruntuleme)}</td></tr>`).join('')}</tbody></table>` : '<p class="bos">Henüz kayıt yok.</p>');
+
+  /* Son hareketler */
+  $('akis').innerHTML = v.akis.length ? v.akis.map(x => {
+    const t = new Date(x.zaman), bugun = tarihAnahtar(t) === v.bugun;
+    const z = t.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul'});
+    return `<li><time title="${t.toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul'})}">${bugun ? z : t.toLocaleDateString('tr-TR', {day: 'numeric', month: 'short', timeZone: 'Europe/Istanbul'})}</time><span>${esc(x.ad)}${x.deger && x.ad !== "WhatsApp'a tıklandı" ? `: <span class="dg">${esc(x.deger)}</span>` : ''} <span class="sf">· ${esc(x.sayfa || '')}</span></span></li>`;
+  }).join('') : '<li><span></span><span class="bos">Henüz hareket yok.</span></li>';
+
+  /* Günlük grafik */
+  const gk = $('gunluk-kart');
+  if (v.gunluk.length > 1) {
+    const en2 = Math.max(...v.gunluk.map(g => g.ziyaretci), 1);
+    gk.hidden = false;
+    gk.innerHTML = `<h2><i>📈</i>Günlük ziyaretçi</h2><p class="alt">${ARALIK_ADI[v.aralik]}</p><div class="gunluk">${v.gunluk.map(g =>
+      `<div style="height:${Math.max(2, g.ziyaretci / en2 * 100)}%" data-t="${tarih(g.gun)}: ${say(g.ziyaretci)} kişi, ${say(g.goruntuleme)} görüntüleme"></div>`).join('')}</div>
+      <div class="gunluk-alt"><span>${tarih(v.gunluk[0].gun)}</span><span>${tarih(v.gunluk[v.gunluk.length - 1].gun)}</span></div>`;
+  } else gk.hidden = true;
+}
+function tarih(g) { const [y, a, d] = g.split('-').map(Number); return new Date(Date.UTC(y, a - 1, d, 12)).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'}); }
+function tarihAnahtar(t) { return new Date(t.getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10); }
+
+if (sifre) { $('guncel').textContent = 'Yükleniyor…'; getir(true).then(zamanla); } else girisGoster();
+</script>
+</body>
+</html>
