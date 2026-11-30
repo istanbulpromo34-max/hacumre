@@ -564,7 +564,7 @@ if(window.URUNLER&&URUNLER.length&&URUNLER[0].o&&window.fetch){
   const canli=new Map(v.urunler.map(u=>[u.o,u]));let degisti=false;
   for(let i=URUNLER.length-1;i>=0;i--){const u=URUNLER[i],c=u.o&&canli.get(u.o);if(!u.o)continue;
    if(!c||!c.satis){URUNLER.splice(i,1);degisti=true;continue}
-   for(const k of['ad','fiyat','kod'])if(c[k]!==u[k]){u[k]=c[k];degisti=true}
+   for(const k of['ad','fiyat','kod','kat'])if(c[k]!==u[k]){u[k]=c[k];degisti=true}
    canli.delete(u.o)}
   for(const c of canli.values()){if(!c.satis)continue;
    const kg=(KATEGORILER.find(k=>k.ad===c.kat)||{}).gorsel||'assets/g/masa.jpg';

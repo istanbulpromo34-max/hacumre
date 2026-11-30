@@ -18,6 +18,8 @@ DB = os.environ.get("ODOO_DB", "isthac")
 LOGIN = os.environ.get("ODOO_LOGIN", "")
 KEY = os.environ.get("ODOO_KEY", "")
 KATEGORI = (os.environ.get("ODOO_KATEGORI") or "").strip() or "İSTANBUL HAC UMRE"
+# Ürün adı Odoo'da dil başına ayrı tutulur; mağazada Türkçe ekranda düzenlenen ad bu dildedir.
+DIL = (os.environ.get("ODOO_DIL") or "").strip() or "tr_TR"
 OUT = os.path.join("docs", "data", "urunler.json")
 OUT_JS = os.path.join("docs", "urunler-veri.js")
 HARIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "haric.json")
@@ -85,6 +87,11 @@ def main():
         urunler = [u for u in urunler if u["id"] not in haric]
         print(f"Hariç tutulan: {onceki - len(urunler)} ürün (tools/haric.json)")
 
+    # Görünen ad ve kategori Türkçe addan; sitedeki ürün kimliği (ve stüdyo görselinin dosya adı)
+    # değişmesin diye kimlik eskisi gibi bağlamsız (İngilizce) addan üretilir.
+    tr_ad = {u["id"]: u["name"] for u in oku(model, uid, "search_read", "product.template",
+             [[["id", "in", [u["id"] for u in urunler]]]], {"fields": ["name"], "context": {"lang": DIL}})}
+
     fotolu = set(oku(model, uid, "search", "product.template",
                      [[["categ_id", "child_of", kat_ids], ["image_1920", "!=", False]]],
                      {"limit": 5000}))
@@ -100,13 +107,14 @@ def main():
             anahtar, n = f"{temel}-{n}", n + 1
         kullanilan.add(anahtar)
         alt = (u["categ_id"][1].split(" / ")[-1] if u.get("categ_id") else "")
-        kat = site_kategorisi(u.get("name", ""), alt)
+        ad = (tr_ad.get(u["id"]) or u.get("name") or "").strip()
+        kat = site_kategorisi(ad, alt)
         cikti.append({
             "id": anahtar,
             "odooId": u["id"],
             "kod": kod,
-            "ad": basliklandir((u.get("name") or "").strip()),
-            "hamAd": (u.get("name") or "").strip(),
+            "ad": basliklandir(ad),
+            "hamAd": ad,
             "fiyat": round(u.get("list_price") or 0, 2),
             "kat": kat,
             "altkat": alt,

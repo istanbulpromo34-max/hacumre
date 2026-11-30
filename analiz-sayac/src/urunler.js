@@ -31,7 +31,10 @@ async function odoodanCek(env) {
   const kats = await ek('product.category', 'search_read', [[['complete_name', 'ilike', katAdi]]], { fields: ['id'] });
   if (!kats.length) throw new Error(`Odoo'da '${katAdi}' kategorisi bulunamadı`);
   const liste = await ek('product.template', 'search_read', [[['categ_id', 'child_of', kats.map(k => k.id)]]],
-    { fields: ['id', 'name', 'default_code', 'list_price', 'categ_id', 'sale_ok'], order: 'name asc', limit: 5000 });
+    { fields: ['id', 'name', 'default_code', 'list_price', 'categ_id', 'sale_ok'], order: 'name asc', limit: 5000,
+      /* Odoo ürün adını her dil için ayrı tutar; mağazada Türkçe ekranda düzenlenen ad tr_TR'dir.
+         Bağlam verilmezse İngilizce kayıt (çoğu üründe eski ad) gelir. */
+      context: { lang: env.ODOO_DIL || 'tr_TR' } });
   if (liste.length > 1500) throw new Error(`Beklenenden çok ürün geldi (${liste.length}); kategori süzgecini kontrol edin`);
   let haric = new Set();
   try {

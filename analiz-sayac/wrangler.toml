@@ -17,6 +17,7 @@ database_id = "d15a06dc-18f0-4358-a9a9-ad3fa4a6e18c"
 ODOO_URL = "https://isthac.istanbulpromo.com"
 ODOO_DB = "isthac"
 ODOO_KATEGORI = "İSTANBUL HAC UMRE"
+ODOO_DIL = "tr_TR"
 
 [triggers]
 crons = ["*/5 * * * *"]
