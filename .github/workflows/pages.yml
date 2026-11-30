@@ -1,7 +1,8 @@
 name: Siteyi yayınla
 
-# docs/ klasörünü GitHub Pages'e yayınlar. Katalog senkronu docs/data'yı
-# güncellediğinde bu akış kendiliğinden tetiklenir ve site tazelenir.
+# docs/ klasörünü GitHub Pages'e yayınlar.
+# Robotların (GITHUB_TOKEN ile) attığı commit'ler "push" olayını tetiklemez; bu yüzden
+# siteye yazan robotlardan biri başarıyla bitince yayın workflow_run ile ayrıca başlar.
 on:
   push:
     branches: [main]
@@ -9,6 +10,17 @@ on:
       - 'docs/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Odoo urunleri
+      - Katalog senkronu
+      - Google puanini guncelle
+      - Foto temizle
+      - Higgsfield karelerini al
+      - Site gorsellerini al
+      - Medya indir
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -21,6 +33,8 @@ concurrency:
 
 jobs:
   deploy:
+    # robot hata verdiyse yayın yapma
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
