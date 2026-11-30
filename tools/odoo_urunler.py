@@ -131,9 +131,10 @@ def main():
             "urunler": cikti,
         }, f, ensure_ascii=False, separators=(",", ":"))
     # Site doğrudan bu betiği okuyor: window.URUNLER dolunca örnek liste devre dışı kalır.
+    # "o" (Odoo kimliği) ile site, açılışta canlı ad/fiyatı sayaç servisinden (/urunler) eşler.
     satilan = [u for u in cikti if u["aktif"] and u["satilir"]]
     js = [{
-        "id": u["id"], "ad": u["ad"], "kod": u["kod"], "fiyat": u["fiyat"], "kat": u["kat"],
+        "id": u["id"], "o": u["odooId"], "ad": u["ad"], "kod": u["kod"], "fiyat": u["fiyat"], "kat": u["kat"],
         "acik": u["acik"] or (u["altkat"] if u["altkat"] and u["altkat"] != KATEGORI else ""),
         "gorsel": f"assets/u/{u['id']}.webp",
         "odooFoto": u["odooFoto"],

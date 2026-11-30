@@ -1,6 +1,6 @@
 # İstanbul Hac Umre ziyaretçi sayacı (istanbulhacumre.com/analiz sayfasının verisi).
 # Yayın:  npx wrangler deploy          (bu klasörde)
-# Gizliler (koda yazılmaz):  npx wrangler secret put ANALIZ_SIFRE  /  npx wrangler secret put TUZ
+# Gizliler (koda yazılmaz):  npx wrangler secret put ANALIZ_SIFRE  /  TUZ  /  ODOO_LOGIN  /  ODOO_KEY
 name = "hacumre-analiz"
 main = "src/index.js"
 compatibility_date = "2025-11-01"
@@ -11,3 +11,12 @@ preview_urls = false
 binding = "DB"
 database_name = "hacumre-analiz"
 database_id = "d15a06dc-18f0-4358-a9a9-ad3fa4a6e18c"
+
+# Canlı ürün listesi (src/urunler.js)
+[vars]
+ODOO_URL = "https://isthac.istanbulpromo.com"
+ODOO_DB = "isthac"
+ODOO_KATEGORI = "İSTANBUL HAC UMRE"
+
+[triggers]
+crons = ["*/5 * * * *"]

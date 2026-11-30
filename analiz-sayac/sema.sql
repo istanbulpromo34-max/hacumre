@@ -35,3 +35,12 @@ CREATE TABLE IF NOT EXISTS girisler (
   anahtar TEXT PRIMARY KEY,
   sayi INTEGER NOT NULL
 );
+
+-- Odoo'dan canlı ürün listesi (tek satır): son başarılı liste ve son hata
+CREATE TABLE IF NOT EXISTS urun_onbellek (
+  id INTEGER PRIMARY KEY,
+  zaman INTEGER NOT NULL DEFAULT 0,
+  veri TEXT,
+  hata TEXT,
+  hata_zaman INTEGER
+);

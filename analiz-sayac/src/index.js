@@ -5,11 +5,14 @@
                 Çerez yok, IP saklanmaz: ziyaretçi, her gün değişen gizli tuzla
                 IP + tarayıcı bilgisinden üretilen kısa bir özetle tanınır. Bu yüzden
                 aynı kişi farklı günlerde ayrı ziyaretçi sayılır.
+   GET  /urunler  Odoo'dan canlı ürün listesi (ad, fiyat, satış durumu); bkz. urunler.js.
    GET  /ozet   /analiz sayfasının verisi. "X-Sifre" başlığı ANALIZ_SIFRE gizli
                 değeriyle eşleşmeli; saatte 10 yanlış denemeden sonra o adres bekletilir.
 
    Geçmiş günler bir kez özetlenip "ozetler" tablosunda saklanır; bugün her istekte
    ham olaylardan hesaplanır. Böylece D1'in ücretsiz okuma sınırı aşılmaz. */
+
+import { urunlerVer, urunleriTazele, urunDurumu } from './urunler.js';
 
 const SITELER = ['https://istanbulhacumre.com', 'https://www.istanbulhacumre.com'];
 /* /ozet'e yerel önizlemeden de bakılabilsin (şifre yine gerekir) */
@@ -229,19 +232,25 @@ async function ozetVer(istek, env) {
       env.DB.prepare('DELETE FROM girisler WHERE anahtar NOT LIKE ?1').bind('%|' + saat),
     ]);
   }
-  return json({ aralik, bas, son, bugun, simdi: { toplam: simdiToplam, sayfalar: simdiSayfa }, ozet: toplam, gunluk, akis: akis.results }, 200, h);
+  const urun = await urunDurumu(env);
+  return json({ aralik, bas, son, bugun, simdi: { toplam: simdiToplam, sayfalar: simdiSayfa }, ozet: toplam, gunluk, akis: akis.results, urun }, 200, h);
 }
 
 export default {
-  async fetch(istek, env) {
+  async fetch(istek, env, ctx) {
     const yol = new URL(istek.url).pathname;
     if (istek.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(istek, PANEL_KOKENLER) });
     try {
       if (yol === '/o' && istek.method === 'POST') return await olayKaydet(istek, env);
       if (yol === '/ozet' && istek.method === 'GET') return await ozetVer(istek, env);
+      if (yol === '/urunler' && istek.method === 'GET') return await urunlerVer(istek, env, ctx);
     } catch (e) {
       return json({ hata: 'Sunucu hatası' }, 500, cors(istek, PANEL_KOKENLER));
     }
     return new Response('İstanbul Hac Umre sayacı', { status: 404 });
+  },
+  /* her 5 dakikada bir ürünleri Odoo'dan tazele (wrangler.toml → triggers) */
+  async scheduled(olay, env, ctx) {
+    ctx.waitUntil(urunleriTazele(env));
   },
 };

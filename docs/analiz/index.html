@@ -97,6 +97,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .enyuksek b{display:block;font:600 24px/1.2 'Hanken Grotesk',sans-serif;font-variant-numeric:tabular-nums;color:var(--altin2)}
 .enyuksek span{font-size:12.5px;color:var(--soluk)}
 .enyuksek p{font-size:13px;color:var(--soluk);margin-top:6px;line-height:1.45}
+.urun-durum{font-size:13px;color:var(--soluk);margin:-2px 0 14px;display:flex;align-items:center;gap:8px}
+.urun-durum i{width:8px;height:8px;border-radius:50%;background:var(--yesil);flex:none}
+.urun-durum.hata{color:#f0b37a}.urun-durum.hata i{background:var(--kirmizi)}
 .not{font-size:12.5px;color:var(--silik);margin-top:18px;line-height:1.6}
 @media (max-width:860px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.izgara{grid-template-columns:1fr}}
 @media (max-width:420px){.kart{padding:16px}.k{padding:14px}.huni b{font-size:20px}}
@@ -136,6 +139,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="k"><b id="k-wa">–</b><span>WhatsApp'a tıklama</span></div>
  </section>
 
+ <p class="urun-durum" id="urun-durum" hidden></p>
  <div class="izgara">
   <section class="kart" id="tur"></section>
   <section class="kart" id="sepet"></section>
@@ -237,6 +241,17 @@ function ciz(v) {
   $('k-ziyaretci').textContent = say(o.ziyaretci);
   $('k-goruntuleme').textContent = say(o.goruntuleme);
   $('k-wa').textContent = say(WA_OLAYLAR.reduce((t, a) => t + kez(o, a), 0));
+
+  /* Odoo ürün eşitlemesi */
+  const ud = $('urun-durum'), u = v.urun;
+  if (u) {
+    const saat = t => new Date(t).toLocaleString('tr-TR', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul'});
+    const hata = u.hata && (!u.guncelleme || u.hataZaman > u.guncelleme);
+    ud.hidden = false; ud.className = 'urun-durum' + (hata ? ' hata' : '');
+    ud.innerHTML = '<i></i><span>' + (hata
+      ? `Ürünler Odoo'dan alınamıyor: ${esc(u.hata)}. Sitede ${u.guncelleme ? saat(u.guncelleme) + ' tarihli' : 'kayıtlı'} liste gösteriliyor.`
+      : `Ürün adları ve fiyatları Odoo'dan canlı: en son ${saat(u.guncelleme)}'de alındı (${say(u.adet)} ürün).`) + '</span>';
+  }
 
   /* Dijital tur */
   const turKisi = (sf['Dijital tur'] || {}).ziyaretci || 0, sure = o.kisiDeger['Dijital turda geçen süre'] || {};

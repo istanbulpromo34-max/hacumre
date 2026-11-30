@@ -728,6 +728,8 @@ DAHA.querySelector('button').addEventListener('click',dahaCiz);
 /* Düğmeye yaklaşınca sıradaki grup kendiliğinden yüklenir */
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!DAHA.hidden)dahaCiz()},{rootMargin:'600px 0px'}).observe(DAHA);
 filtreCiz();izgaraCiz();akisKur();yapis();yapisAyar();damlaArama();
+/* Odoo'dan canlı ad/fiyat gelince (site.js) liste yeniden çizilir */
+document.addEventListener('urunler-guncel',()=>{filtreCiz();izgaraCiz()});
 /* Not: arama kutusu artık ekranın üstünde yüzmüyor; kategori şeridi yapışıyor,
    arama satırı sayfayla birlikte yukarı çıkıyor. */
 if(sec!=='Tümü')requestAnimationFrame(()=>filtreyeGit());
