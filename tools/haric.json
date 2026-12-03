@@ -428,6 +428,12 @@
    "id": "semail-i-serif",
    "kod": "",
    "ad": "Şemail-i Şerif"
+  },
+  {
+   "odooId": 7026,
+   "id": "16569",
+   "kod": "16569",
+   "ad": "Tobbaş Takke"
   }
  ]
 }
