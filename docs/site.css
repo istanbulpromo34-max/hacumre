@@ -151,6 +151,12 @@ footer.sf .f-logo img{height:44px;width:auto;margin-bottom:10px}
 footer.sf a{transition:color .25s}
 @media (hover:hover){footer.sf a:hover{color:var(--k-altin2)}}
 footer.sf .f-telif{max-width:1240px;margin:28px auto 0;opacity:.6;font-size:13px}
+/* Kardeş kuruluş: İstanbul Promo (kurumsal hediyelik ve promosyon) */
+footer.sf .f-promo{max-width:1240px;margin:36px auto 0;padding-top:26px;border-top:1px solid rgba(255,255,255,.08)}
+footer.sf .f-promo a{display:inline-flex;align-items:center;gap:20px}
+footer.sf .f-promo img{height:52px;width:auto;flex:none}
+footer.sf .f-promo span{display:grid;gap:2px;font-size:13.5px;line-height:1.5}
+footer.sf .f-promo b{font-weight:600;color:rgba(234,230,220,.92)}
 /* Bağlantılar küçük altın ikonlarla; telefonda tek bir iki sütunlu ızgara */
 footer.sf .f-menu a{display:inline-flex;align-items:center;gap:10px}
 footer.sf .f-ik{width:17px;height:17px;flex:none;fill:none;stroke:var(--k-altin2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
@@ -166,6 +172,8 @@ footer.sf .f-blok:first-child{grid-column:1/-1;justify-items:center;text-align:c
 footer.sf .f-menu{display:contents}
 footer.sf .f-menu a{min-width:0;min-height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);font-size:13.5px;line-height:1.25;color:rgba(234,230,220,.86)}
 footer.sf .f-menu a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer.sf .f-promo{margin-top:24px;padding-top:22px;text-align:center}
+footer.sf .f-promo a{flex-direction:column;gap:10px}
 footer.sf .f-telif{text-align:center;margin-top:20px}}
 /* Sabit WhatsApp düğmesi ve üstündeki tanıtım filmi düğmesi */
 :root{--wa-sag:20px;--wa-alt:20px;--wa-cap:58px}

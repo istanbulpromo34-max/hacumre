@@ -455,6 +455,7 @@ function kabuk(aktif){
  f.innerHTML=`<div class="f-ust"><div class="f-blok"><a class="f-logo" href="index.html" aria-label="${MAGAZA.ad}, ana sayfa"><img src="assets/logo-alt.png" alt="" width="184" height="44" loading="lazy"></a><p>${MAGAZA.adres}<br>${MAGAZA.saat}</p></div>
  <nav class="f-blok f-menu" aria-label="Alt menü">${fl('index.html','ev','Ana Sayfa')}${fl('urunler.html','canta','Ürünlerimiz')}${fl('tablolar.html','cerceve','Tablo Eserleri')}${fl('tur.html','kabe','Dijital Umre Turu')}${fl('iletisim.html','konum','İletişim')}</nav>
  <div class="f-blok f-menu">${fl(MAGAZA.telLink,'tel',MAGAZA.tel)}${fl('https://wa.me/'+WA,'wa','WhatsApp',1)}${fl(MAGAZA.instagram,'insta','Instagram',1)}</div></div>
+ <div class="f-promo"><a href="https://www.istanbulpromo.com/" target="_blank" rel="noopener"><img src="assets/istanbulpromo-acik.png" alt="İstanbul Promo" width="103" height="52" loading="lazy"><span><b>Kurumsal hediyelik ve promosyon ajansımız</b>Firmanıza özel baskılı hediye ve promosyon ürünleri: istanbulpromo.com ↗</span></a></div>
  <p class="f-telif">© ${new Date().getFullYear()} ${MAGAZA.ad}</p>`;
  notlar.forEach(n=>f.append(n))}
  Sepet.ciz();
