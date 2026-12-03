@@ -492,41 +492,63 @@ function filtreyeGit(){const hedef=innerWidth>720?document.querySelector('.bas')
  if(lenis)lenis.scrollTo(hedef,{immediate:azHareketU});else scrollTo(0,hedef)}
 let ara='';
 const sade=t=>(t||'').toLocaleLowerCase('tr').replace(/[ıİ]/g,'i').replace(/tesbih/g,'tespih'); /* "tesbih" yazan da bulsun */
-/* Sıralama: doğrudan hac ve umre malzemeleri en üstte, hazırlıkla ilgili
-   olanlar onların ardında, hediyelik çeşitleri en sonda. Ziyaretçi sayfayı
-   açtığında önce yolculuk için gerekenleri görsün. */
-const ONCE_CEKIRDEK=['ihram','tespih','zikirmatik','kokusuz','koku','sabun','şampuan','terlik','takke'];
-const ONCE_YOLCULUK=['seccade','misvak','mest','bone','ferace','eşarp','başörtü','abdest','peştamal','sürme','boyun çanta','bel çanta','ihram kemeri','hac','umre','zemzem','hurma','namaz','cüzdan','pasaport'];
-/* Mağazanın öne çıkardığı ürünler: sayfa açılınca bu sırayla en başta gelir */
-const ONE_CIKAN=['bambu-ihram','muslin-ihram','16533','16521','yazma-tesbih-kutulu','zikirmatik','cocuk-ihrami',
- 'ihram-kemeri-deri-cuzdanli','ihram-kemeri-lastikli','ihram-sabunu','10121','biyeli-esarp','duble-mebrum-hurma-1-kg',
- 'duz-seccade','10141','10154','keten-erkek-gomlek-lux','10145','16603','medine-hali','misvak-duz','osmanli-sonil',
- '16505','sarik','16614','16506','tavaf-patigi','simli-seccade','umre-terligi','16510','10155','salvar-lux',
- 'hatim-seti-karton-bordo-orta-boy','hediyelik-biblo-1','hediyelik-biblo-2','hediyelik-biblo-3','kabe-maket-hediyelik-kod-57',
- 'kuran-i-kerim-orta-boy-fazilet-hatti-lacivert','kucuk-cerceve','mekke-i-mukerreme-ve-medine-i-munevvere','16518',
- 'siyer-i-nebi-karton-kapak-yeni','16509','16570','cerceve-7500','istanbulda-bulunan-ashab-i-kiram-kabir-ve-makaml'];
-const oncelikBellek={};
-function oncelik(u){
- if(oncelikBellek[u.id]!==undefined)return oncelikBellek[u.id];
- const oc=ONE_CIKAN.indexOf(u.id);if(oc>-1)return (oncelikBellek[u.id]=oc-1000);
- const ad=sade(u.ad),hepsi=ad+' '+sade(u.kat||'');
- let p=2;
- if(ONCE_CEKIRDEK.some(k=>ad.indexOf(k)>-1))p=0;
- else if(ONCE_YOLCULUK.some(k=>hepsi.indexOf(k)>-1))p=1;
- return (oncelikBellek[u.id]=p);
+/* Sıralama: benzer ürünler hep yan yana. Önce kategori (filtre menüsündeki sırayla),
+   kategori içinde ürün türü (TURLER'deki sırayla: ihramlar, kemerler, gömlekler, feraceler…),
+   tür içinde aynı ürünün boy/renk/gramaj çeşitleri art arda (küçük → orta → büyük, 7mm → 10mm).
+   Mağazanın öne çıkardığı ürünler (BASTA) kendi türlerinin başına gelir. Sıra her yerde
+   aynıdır: Tümü, kategori filtresi ve arama sonuçları.
+   Tür adın içindeki kelimeden bulunur; "|" ile ayrılanlardan biri yeter, sonunda boşluk
+   olan kelime tam kelime olarak aranır ("şal " şalvarı tutmaz), "!" ile başlayan türe
+   önce bakılır ("İhram Kemeri" ihramlara değil kemerlere girsin diye). Hiçbir türe
+   uymayan ürün kategorisinin sonunda durur. */
+const TURLER={
+ 'İhram ve Umre Kıyafetleri':['ihram','!ihram kemeri','!takım erkek|erkek hac','gömlek','pantolon|şalvar','takke','sarık|cübbe',
+  'ferace','elb|kaftan','etek','tunik|bluz|triko|yelek|t shirt','eşarp|başörtü|yazma|şal ','bone|kolluk'],
+ 'Terlik, Mest ve Yolculuk':['terlik','!tavaf','mest','çorap|çorab','sabun|mendil','misvak','dişmacun','sürme','güneş|tarak|kerata|hacamat','cüzdan|boyunluk'],
+ 'Seccade ve Namaz Örtüsü':['seccade','!şönil','!ravza','!çocuk','!set '],
+ 'Tespih ve Zikirmatik':['!kuka','!doğal taş','!kehribar','tespih','!tespih zikirmatik set|yazma tespih','zikirmatik'],
+ "Kur'an-ı Kerim, Kitap ve Rahle":['!kuran ı kerim|kuranı kerim','hatim','enam','kuran harf','kuran kab','rahle','ilmihal|dua |ruhussalat',
+  'hac ve umre|haremeyn|mekke','siyer|peygamber','kitap seti|çocuk takvim'],
+ 'Koku, Kolonya ve Esans':['kolonya|istanbul hatıra','esans|oil ','parfüm|sprey aksa','kokusu|difuser|buhurdan'],
+ 'Hurma, Zemzem ve İkramlık':['hurma |zemzem','bisküvi|tahin'],
+ 'Hediyelik ve Dekoratif':['biblo|maket','çerçeve','zemzem tak|sürahi','saat','dünya','termos','teyemmüm','bileklik|anahtarlık|ayna|muska','kolluk']
+};
+/* Aynı ürünün çeşitlerini bir araya getirirken addan atılan kelimeler (boy, renk, birim) */
+const CESIT_KELIME=new Set('mm gr g kg ml cc lt cm lu lü li lik luk lük no boy ortaboy küçük orta büyük bordo yeşil lacivert kirmizi mavi pembe siyah beyaz rengi karma renk yeni k'.split(' '));
+const BOY={'küçük':1,'orta':2,'ortaboy':2,'büyük':3};
+const duzAd=t=>' '+sade(t).replace(/[^a-z0-9çğöşü]+/g,' ').trim()+' ';
+const TUR_KURAL={};
+for(const k in TURLER){
+ const kurallar=TURLER[k].map((s,i)=>({i,once:s[0]==='!',k:s.replace(/^!/,'').split('|').map(x=>{const d=duzAd(x);return x.endsWith(' ')?d:d.slice(0,-1)})}));
+ TUR_KURAL[k]=[...kurallar.filter(r=>r.once),...kurallar.filter(r=>!r.once)];
 }
-/* "Tümü" seçiliyken en başta gösterilecek ürünler (mağazanın seçimi, bu sırayla) */
+let siraBellek=null; /* ürün kimliği → sıra; ürünler Odoo'dan güncellenince sıfırlanır */
+function siraNo(u){
+ if(!siraBellek){
+  const katlar=KATEGORILER.map(k=>k.ad),bs={};BASTA.forEach((id,i)=>bs[id]=i);
+  const b=new Map(URUNLER.map(u=>{const h=duzAd(u.ad),kelime=h.trim().split(' ');
+   const r=(TUR_KURAL[u.kat]||[]).find(r=>r.k.some(x=>h.includes(x)));
+   const ki=katlar.indexOf(u.kat),aile=kelime.filter(w=>w&&!CESIT_KELIME.has(w)&&!/^\d/.test(w)).join(' ');
+   return [u,{k:ki<0?99:ki,t:r?r.i:99,a:aile,boy:Math.max(0,...kelime.map(w=>BOY[w]||0))}]}));
+  const aileBas={},ak=x=>x.k+'|'+x.t+'|'+x.a;
+  URUNLER.forEach(u=>{if(bs[u.id]!==undefined){const a=ak(b.get(u));aileBas[a]=Math.min(aileBas[a]??1e4,bs[u.id])}});
+  const kar=(x,y)=>x.localeCompare(y,'tr',{numeric:true,sensitivity:'base'});
+  siraBellek=new Map([...URUNLER].sort((u,v)=>{const x=b.get(u),y=b.get(v);
+   return x.k-y.k||x.t-y.t||(aileBas[ak(x)]??1e4)-(aileBas[ak(y)]??1e4)||kar(x.a,y.a)||x.boy-y.boy||kar(u.ad,v.ad)})
+   .map((u,i)=>[u.id,i]));
+ }
+ const n=siraBellek.get(u.id);return n===undefined?1e6:n;
+}
+/* Mağazanın öne çıkardığı ürünler: her biri kendi türünün başında, bu sırayla */
 const BASTA=["bambu-ihram", "muslin-ihram", "16533", "16522", "yazma-tesbih-kutulu", "zikirmatik", "cocuk-ihrami", "ihram-kemeri-deri-cuzdanli", "ihram-kemeri-lastikli", "ihram-sabunu", "10121", "biyeli-esarp", "duble-mebrum-hurma-1-kg", "duz-seccade", "10141", "10154", "keten-erkek-gomlek-lux", "10145", "16603", "medine-hali", "misvak-duz", "osmanli-sonil", "16505", "sarik", "16614", "16506", "tavaf-patigi", "simli-seccade", "umre-terligi", "16510", "10155", "salvar-lux", "hatim-seti-karton-bordo-orta-boy", "hatim-seti-karton-yesil-orta-boy", "hediyelik-biblo-1", "hediyelik-biblo-2", "hediyelik-biblo-3", "kabe-maket-hediyelik-kod-57", "kuran-i-kerim-orta-boy-fazilet-hatti-lacivert", "kucuk-cerceve", "mekke-i-mukerreme-ve-medine-i-munevvere", "16518", "siyer-i-nebi-karton-kapak-yeni", "16509", "16570", "cerceve-7500", "istanbulda-bulunan-ashab-i-kiram-kabir-ve-makaml"];
-const bastaSira={};BASTA.forEach((id,i)=>bastaSira[id]=i);
 function suzulmus(){
  return URUNLER.filter(u=>{
   if(sec!=='Tümü'&&!katta(u,sec))return false;
   if(ara&&sade(u.ad+' '+(u.kod||'')+' '+u.kat).indexOf(ara)===-1)return false;
   return true;
- }).sort((a,b)=>{
-  if(sec==='Tümü'&&!ara){const x=bastaSira[a.id],y=bastaSira[b.id];
-   if(x!==undefined||y!==undefined)return (x===undefined?1e4:x)-(y===undefined?1e4:y)}
-  return oncelik(a)-oncelik(b)});
+ }).sort((a,b)=>
+  /* kategori seçiliyken önce o kategorinin kendi ürünleri, başka kategoriden burada da listelenenler ardında */
+  (sec!=='Tümü'?(a.kat!==sec)-(b.kat!==sec):0)||siraNo(a)-siraNo(b));
 }
 /* Katalog parça parça basılır: ilk açılışta sadece ilk grup, gerisi
    "daha fazla" düğmesiyle ve aşağı yaklaşınca kendiliğinden yüklenir.
@@ -729,7 +751,7 @@ DAHA.querySelector('button').addEventListener('click',dahaCiz);
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&!DAHA.hidden)dahaCiz()},{rootMargin:'600px 0px'}).observe(DAHA);
 filtreCiz();izgaraCiz();akisKur();yapis();yapisAyar();damlaArama();
 /* Odoo'dan canlı ad/fiyat gelince (site.js) liste yeniden çizilir */
-document.addEventListener('urunler-guncel',()=>{filtreCiz();izgaraCiz()});
+document.addEventListener('urunler-guncel',()=>{siraBellek=null;filtreCiz();izgaraCiz()});
 /* Not: arama kutusu artık ekranın üstünde yüzmüyor; kategori şeridi yapışıyor,
    arama satırı sayfayla birlikte yukarı çıkıyor. */
 if(sec!=='Tümü')requestAnimationFrame(()=>filtreyeGit());
