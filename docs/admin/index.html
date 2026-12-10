@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ürün Görselleri · Yönetim</title>
+<title>İstanbul Hac Umre</title>
+<script>
+/* Kapı: bu sayfa yalnız anahtarı kayıtlı (ya da kurulum bağlantısıyla gelen)
+   cihazda açılır; dışarıdan gelen ziyaretçi hiçbir şey görmeden ana sayfaya gider. */
+(function(){
+  var ok = /[?&]k=/.test(location.search);
+  try { ok = ok || !!localStorage.getItem('ihh-gh-anahtar'); } catch (e){}
+  if (!ok){ document.documentElement.style.display = 'none'; location.replace('/'); }
+})();
+</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#060d1f">
 <link rel="icon" href="../assets/lale.png">
