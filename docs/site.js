@@ -12,6 +12,18 @@ const MAGAZA={
  yorumYap:'https://g.page/r/CSGI4w4tcT1CEBM/review',
  instagram:'https://www.instagram.com/istanbulhacumrehediyelik/'
 };
+/* Şirket künyesi, kargo ücreti ve yasal sayfalar (E-Ticaret Yönetmeliği md. 5, Mesafeli Sözleşmeler
+   Yönetmeliği). Aynı bilgiler tools/yasal_sayfalar.py'de (yasal sayfalar) ve iletisim.html'de; birlikte değiştirin. */
+const YASAL={
+ unvan:'İSTANBUL HURMA HAC UMRE MALZEMELERİ SAN. VE TİC. A.Ş.',
+ adres:'Atatürk Mah. Cevherağa Cami Sk. Elif İş Merkezi No: 10-A, Ümraniye / İstanbul',
+ mersis:'0481147992100001',sicil:'1145054',vd:'Ümraniye',vkn:'4811479921',
+ eposta:'bilgi@istanbulhacumre.com',kep:'',
+ kargo:299,ucretsizSinir:10000,
+ sayfalar:[['islem-rehberi','İşlem Rehberi'],['on-bilgilendirme-formu','Ön Bilgilendirme Formu'],['mesafeli-satis-sozlesmesi','Mesafeli Satış Sözleşmesi'],
+  ['teslimat-ve-odeme','Teslimat ve Ödeme'],['iade-ve-cayma','İade ve Cayma'],['gizlilik-ve-guvenlik','Gizlilik ve Güvenli Ödeme'],
+  ['kvkk-aydinlatma-metni','KVKK Aydınlatma Metni'],['cerez-politikasi','Çerez Politikası']]
+};
 const KATEGORILER=[
  {ad:'İhram ve Umre Kıyafetleri',gorsel:'assets/g/kat-kiyafet.jpg',acik:'İhram, ihram kemeri, umre feracesi, eşarp, takke ve çocuk kıyafetleri.'},
  {ad:'Terlik, Mest ve Yolculuk',gorsel:'assets/g/kat-malzeme.jpg',acik:'Terlik, deri mest, tavaf çorabı, misvak, kokusuz sabun ve boyun çantası.'},
@@ -277,10 +289,17 @@ const Sepet={
  kalemler(){const s=Sepet.al();return Object.keys(s).map(id=>({u:URUNLER.find(u=>u.id===id),n:s[id]})).filter(k=>k.u)},
  toplam(){return Sepet.kalemler().reduce((a,{u,n})=>a+u.fiyat*n,0)},
  ozet(){const c=Sepet.cesit(),n=Sepet.sayi();return c===n?`${n} ürün`:`${c} çeşit · ${n} adet`},
- waMetin(){const k=Sepet.kalemler();let t='Merhaba, sitenizden sepetimi hazırladım. Aşağıdaki ürünler için stok ve fiyat bilgisi almak istiyorum:\n\n';
-  k.forEach(({u,n})=>{t+=`• ${u.ad} × ${n} — ${TL(u.fiyat*n)}\n`});return t+`\nAra toplam: ${TL(Sepet.toplam())}`},
+ kargo(){const t=Sepet.toplam();return !t||t>=YASAL.ucretsizSinir?0:YASAL.kargo},
+ genelToplam(){return Sepet.toplam()+Sepet.kargo()},
+ waMetin(){const k=Sepet.kalemler();let t='Merhaba, sitenizden siparişimi hazırladım. Stok ve fiyatı teyit edip sipariş özetini iletir misiniz?\n\n';
+  k.forEach(({u,n})=>{t+=`• ${u.ad} × ${n} — ${TL(u.fiyat*n)}\n`});
+  const kg=Sepet.kargo();
+  return t+`\nAra toplam: ${TL(Sepet.toplam())}\nKargo: ${kg?TL(kg)+' (mağazadan teslimde ücretsiz)':'Ücretsiz'}\nToplam (KDV dahil): ${TL(Sepet.genelToplam())}`+
+   `\n\nÖn Bilgilendirme Formu'nu ve Mesafeli Satış Sözleşmesi'ni okudum, onaylıyorum.`},
  icerik(){return Sepet.kalemler().map(({u,n})=>u.ad+' ×'+n).join(', ').slice(0,500)},
- gonder(){olay("Sepet WhatsApp'tan gönderildi",{cesit:Sepet.cesit()},{t:Sepet.toplam(),x:Sepet.icerik()});window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(Sepet.waMetin()),'_blank','noopener')},
+ gonder(){const ok=document.querySelector('.cekmece .onay-k');
+  if(ok&&!ok.checked){const h=document.querySelector('.cekmece .onay-hata');if(h)h.hidden=false;ok.focus();return}
+  olay("Sepet WhatsApp'tan gönderildi",{cesit:Sepet.cesit()},{t:Sepet.toplam(),x:Sepet.icerik()});window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(Sepet.waMetin()),'_blank','noopener')},
  ciz(){
   const n=Sepet.sayi(),btn=document.querySelector('.sepetbtn');
   if(btn){const b=btn.querySelector('b');if(b.textContent!=String(n)&&n>0){b.classList.remove('yeni');void b.offsetWidth;b.classList.add('yeni')}b.textContent=n;b.classList.toggle('var',n>0);btn.classList.toggle('dolu',n>0);btn.setAttribute('aria-label',n?`Sepetim, ${Sepet.ozet()}`:'Sepetim, boş')}
@@ -292,7 +311,9 @@ const Sepet={
   L.innerHTML=k.map(({u,n})=>`<div class="satir"><img src="${mini(resim(u.gorsel))}" data-tam="${resim(u.gorsel)}" alt="" decoding="async" style="object-position:${u.kadraj||'50% 50%'}" onerror="if(this.dataset.tam){this.src=this.dataset.tam;this.dataset.tam=''}else{this.onerror=null;${u.yedek?`this.src='${u.yedek}'`:`this.src=this.src.replace(/\\.webp$/,'.jpg')`}}"><div class="s-bilgi"><div class="ad">${u.ad}</div><small>${TL(u.fiyat)}</small>
   <button type="button" class="kaldir" data-kaldir="${u.id}">Kaldır</button></div>
   <div class="adet"><button type="button" aria-label="${u.ad} adedini azalt" data-adet="${u.id}" data-d="-1">−</button><b aria-live="polite">${n}</b><button type="button" aria-label="${u.ad} adedini artır" data-adet="${u.id}" data-d="1">+</button></div></div>`).join('');
-  document.querySelector('.cekmece .toplam b').textContent=TL(Sepet.toplam());
+  document.querySelector('.cekmece .ara-t').textContent=TL(Sepet.toplam());
+  const kg=Sepet.kargo();document.querySelector('.cekmece .kargo-t').textContent=kg?TL(kg):'Ücretsiz';
+  document.querySelector('.cekmece .toplam b').textContent=TL(Sepet.genelToplam());
   document.querySelector('.cekmece .ozet-sayi').textContent=Sepet.ozet()}
 };
 function toast(m,eylem){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}
@@ -406,12 +427,18 @@ function kabuk(aktif){
  /* çekmece */
  const c=document.createElement('div');c.className='cekmece';
  c.innerHTML=`<div class="perde"></div><aside class="pan" role="dialog" aria-modal="true" aria-labelledby="cekmece-baslik" aria-hidden="true" data-lenis-prevent><div class="pan-bas"><h3 id="cekmece-baslik">Sepetim</h3><button type="button" class="kapat" aria-label="Sepeti kapat">×</button></div>
- <p class="pan-not">Seçtiğiniz ürünleri tek mesajla WhatsApp'tan gönderin; stok ve fiyatı teyit edip çantanızı mağazada hazırlayalım.</p>
+ <p class="pan-not">Seçtiğiniz ürünleri tek mesajla WhatsApp'tan gönderin; stok ve fiyatı teyit edip sipariş özetinizi iletelim. Kargoyla gönderiyor ya da mağazamızda hazırlıyoruz.</p>
  <div class="liste"></div>
- <div class="alt"><div class="toplam"><span>Ara toplam <small class="ozet-sayi"></small></span><b></b></div>
- <button class="btn wa" type="button" onclick="Sepet.gonder()">${WA_SVG}Sepetimi WhatsApp'tan gönder</button>
+ <div class="alt"><div class="tutarlar"><div><span>Ara toplam <small class="ozet-sayi"></small></span><b class="ara-t"></b></div>
+ <div><span>Kargo</span><b class="kargo-t"></b></div>
+ <p class="kargo-not">Kargo ${TL(YASAL.kargo)}; ${TL(YASAL.ucretsizSinir)} ve üzeri siparişlerde ve mağazadan teslimde ücretsiz.</p></div>
+ <div class="toplam"><span>Toplam <small>KDV dahil</small></span><b></b></div>
+ <label class="onay"><input type="checkbox" class="onay-k"><span><a href="on-bilgilendirme-formu.html" target="_blank">Ön Bilgilendirme Formu</a>'nu ve <a href="mesafeli-satis-sozlesmesi.html" target="_blank">Mesafeli Satış Sözleşmesi</a>'ni okudum, onaylıyorum.</span><span class="onay-hata" role="alert" hidden>Siparişi göndermek için bu kutuyu işaretleyin.</span></label>
+ <button class="btn wa" type="button" onclick="Sepet.gonder()">${WA_SVG}Siparişimi WhatsApp'tan gönder</button>
+ <p class="yasal-not">Stok ve fiyatı teyit edip sipariş özetini size iletiriz; onayınızla sipariş kesinleşir. Ödemeyi kartla (3D Secure) ya da Havale/EFT ile yapabilirsiniz.</p>
  <button class="bosalt" type="button">Sepeti boşalt</button></div></aside>`;
  document.body.append(c);
+ c.querySelector('.onay-k').addEventListener('change',e=>{if(e.target.checked)c.querySelector('.onay-hata').hidden=true});
   c.querySelector('.perde').onclick=cekmeceKapat;c.querySelector('.kapat').onclick=cekmeceKapat;
  const bos=c.querySelector('.bosalt');
  bos.onclick=()=>{if(bos.classList.contains('emin')){bos.classList.remove('emin');bos.textContent='Sepeti boşalt';Sepet.bosalt();c.querySelector('.kapat').focus();return}
@@ -455,9 +482,25 @@ function kabuk(aktif){
  f.innerHTML=`<div class="f-ust"><div class="f-blok"><a class="f-logo" href="index.html" aria-label="${MAGAZA.ad}, ana sayfa"><img src="assets/logo-alt.png" alt="" width="184" height="44" loading="lazy"></a><p>${MAGAZA.adres}<br>${MAGAZA.saat}</p></div>
  <nav class="f-blok f-menu" aria-label="Alt menü">${fl('index.html','ev','Ana Sayfa')}${fl('urunler.html','canta','Ürünlerimiz')}${fl('tablolar.html','cerceve','Tablo Eserleri')}${fl('tur.html','kabe','Dijital Umre Turu')}${fl('iletisim.html','konum','İletişim')}</nav>
  <div class="f-blok f-menu">${fl(MAGAZA.telLink,'tel',MAGAZA.tel)}${fl('https://wa.me/'+WA,'wa','WhatsApp',1)}${fl(MAGAZA.instagram,'insta','Instagram',1)}</div></div>
+ <div class="f-yasal"><nav class="f-yasal-menu" aria-label="Yasal bilgiler">${YASAL.sayfalar.map(([a,b])=>`<a href="${a}.html">${b}</a>`).join('')}</nav>
+ <div class="f-odeme"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>Güvenli ödeme</span><ul class="f-logolar" aria-label="Kabul edilen kartlar ve ödeme altyapısı">
+ <li class="vk"><img src="assets/odeme/vakif-katilim.svg" alt="Vakıf Katılım sanal POS" width="99" height="22" loading="lazy"></li>
+ <li><img src="assets/odeme/visa.svg" alt="Visa" width="49" height="16" loading="lazy"></li>
+ <li class="mc"><img src="assets/odeme/mastercard.svg" alt="Mastercard" width="36" height="22" loading="lazy"></li>
+ <li class="troy"><img src="assets/odeme/troy.png" alt="Troy" width="42" height="15" loading="lazy"></li>
+ <li class="ds">3D<br>Secure</li><li class="ds">SSL<br>Güvenli</li></ul></div>
+ <p class="f-kunye">${YASAL.unvan} · ${YASAL.adres} · MERSİS: ${YASAL.mersis} · Ticaret Sicil No: ${YASAL.sicil} · ${YASAL.vd} V.D. ${YASAL.vkn} · Tel: ${MAGAZA.tel} · E-posta: <a href="mailto:${YASAL.eposta}">${YASAL.eposta}</a>${YASAL.kep?' · KEP: '+YASAL.kep:''}</p></div>
  <div class="f-promo"><a href="https://www.istanbulpromo.com/" target="_blank" rel="noopener"><img src="assets/istanbulpromo-acik.png" alt="İstanbul Promo" width="103" height="52" loading="lazy"><span><b>Kurumsal hediyelik ve promosyon ajansımız</b>Firmanıza özel baskılı hediye ve promosyon ürünleri: istanbulpromo.com ↗</span></a></div>
  <p class="f-telif">© ${new Date().getFullYear()} ${MAGAZA.ad}</p>`;
  notlar.forEach(n=>f.append(n))}
+ /* Harita: Google çerezleri ziyaretçi istemeden yüklenmesin diye "Haritayı göster"e basınca yüklenir */
+ document.querySelectorAll('.harita iframe[data-src]').forEach(fr=>{const b=document.createElement('button');b.type='button';b.className='harita-ac';
+  b.innerHTML="<b>Haritayı göster</b><small>Harita Google Haritalar'dan yüklenir; Google kendi çerezlerini kullanabilir.</small>";
+  b.onclick=()=>{fr.src=fr.dataset.src;b.remove()};fr.parentElement.append(b)});
+ /* Çerez bilgilendirmesi: sitede izleme çerezi yok, bu yalnız bilgi; bir kez gösterilir */
+ try{if(!localStorage.getItem('hu-cerez-bilgi')){const cb=document.createElement('div');cb.className='cerez-bilgi';cb.setAttribute('role','region');cb.setAttribute('aria-label','Çerez bilgilendirmesi');
+  cb.innerHTML='<p>Sitemiz reklam ya da takip çerezi kullanmaz; yalnız sepetiniz gibi zorunlu bilgileri tarayıcınızda saklar. <a href="cerez-politikasi.html">Çerez Politikası</a> · <a href="kvkk-aydinlatma-metni.html">KVKK</a></p><button type="button">Tamam</button>';
+  cb.querySelector('button').onclick=()=>{try{localStorage.setItem('hu-cerez-bilgi','1')}catch(e){}cb.remove()};document.body.append(cb)}}catch(e){}
  Sepet.ciz();
 }
 /* Kaydırmayla beliren öğeler hemen, yumuşak kaydırma kütüphane yüklenince */

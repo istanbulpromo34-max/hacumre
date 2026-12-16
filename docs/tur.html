@@ -341,7 +341,7 @@ footer.sf{font-family:'Hanken Grotesk',system-ui,sans-serif}
 @media (hover:hover){.dugme:hover{background:rgba(239,231,216,.1)}}
 .dugme.dolu{background:var(--altin);border-color:var(--altin);color:var(--gece)}
 @media (hover:hover){.dugme.dolu:hover{background:var(--altin-acik)}}
-.harita{border-radius:28px;overflow:hidden;aspect-ratio:4/3.4;border:1px solid rgba(255,255,255,.1);background:var(--gece)}
+.harita{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3.4;border:1px solid rgba(255,255,255,.1);background:var(--gece)}
 .harita iframe{width:100%;height:100%;border:0;filter:grayscale(.35) contrast(1.05)}
 @media (max-width:900px){
 .magaza-izgara{grid-template-columns:1fr}}
@@ -1101,7 +1101,7 @@ body.kabuk-gizli .sabit-sag{opacity:0;transform:translateY(-16px);pointer-events
         <a class="dugme" href="index.html">Ana sayfaya dön</a>
       </div>
     </div>
-    <div class="harita"><iframe title="İstanbul Hac Umre Hediyelik harita konumu" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1500!2d29.0910215!3d41.0242974!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cac952952a7ffb%3A0x423d712d0ee38821!2s%C4%B0stanbul%20Hac-Umre%20Malzemeleri%20ve%20Hediyelik!5e0!3m2!1str!2str!4v1763450000000!5m2!1str!2str"></iframe>
+    <div class="harita"><iframe title="İstanbul Hac Umre Hediyelik harita konumu" referrerpolicy="no-referrer-when-downgrade" allowfullscreen data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1500!2d29.0910215!3d41.0242974!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cac952952a7ffb%3A0x423d712d0ee38821!2s%C4%B0stanbul%20Hac-Umre%20Malzemeleri%20ve%20Hediyelik!5e0!3m2!1str!2str!4v1763450000000!5m2!1str!2str"></iframe>
 /div>
   </div>
 </section>
