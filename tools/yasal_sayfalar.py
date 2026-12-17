@@ -23,13 +23,18 @@ import pathlib
 import re
 
 KOK = pathlib.Path(__file__).resolve().parent.parent / "docs"
-GUNCELLEME = "16 Aralık 2026"
+GUNCELLEME = "17 Aralık 2026"
+# Vakıf Katılım sanal POS tanımlanınca True yapın ve betiği yeniden çalıştırın (docs/siparis.js ODEME_AYAR.kartAktif
+# ve Worker KART_AKTIF ile birlikte). False iken metinler kartla ödemenin henüz açılmadığını söyler.
+KART_AKTIF = False
+# Yurt dışındaki hizmet sağlayıcılarla KVKK standart sözleşmeleri imzalanıp Kurum'a bildirilince True yapın.
+STANDART_SOZLESME = False
 
 SATICI = {
     "UNVAN": "İSTANBUL HURMA HAC UMRE MALZEMELERİ SAN. VE TİC. A.Ş.",
     "MARKA": "İstanbul Hac Umre Hediyelik",
     "ADRES": "Atatürk Mah. Cevherağa Cami Sk. Elif İş Merkezi No: 10-A, Ümraniye / İstanbul",
-    "MAGAZA_ADRES": "Sütçü İmam Cad., Cevherağa Camii Sk. No:10-A, Ümraniye / İstanbul",
+    "MAGAZA_ADRES": "Atatürk Mah. Cevherağa Cami Sk. Elif İş Merkezi No: 10-A, Ümraniye / İstanbul",
     "TELEFON": "0555 104 40 40",
     "EPOSTA": "bilgi@istanbulhacumre.com",
     "KEP": "",  # şirketin KEP adresi alınınca yazın (künyede zorunlu)
@@ -59,16 +64,18 @@ SAYFALAR = [
     ("gizlilik-ve-guvenlik", "Gizlilik ve Güvenli Ödeme"),
     ("kvkk-aydinlatma-metni", "KVKK Aydınlatma Metni"),
     ("cerez-politikasi", "Çerez Politikası"),
+    ("uyelik-sozlesmesi", "Üyelik Sözleşmesi"),
 ]
 ACIKLAMA = {
     "islem-rehberi": "Sipariş adımları, hatalı bilginin düzeltilmesi, sözleşmenin saklanması ve şikâyet yolları.",
     "on-bilgilendirme-formu": "Mesafeli satışta sipariş öncesi ön bilgilendirme formu: satıcı, ürün, ödeme, teslimat ve cayma hakkı.",
     "mesafeli-satis-sozlesmesi": "İstanbul Hac Umre Hediyelik mesafeli satış sözleşmesi.",
-    "teslimat-ve-odeme": "Kargo ücreti, teslim süresi ve ödeme yöntemleri: kredi kartı, banka kartı, Havale/EFT.",
+    "teslimat-ve-odeme": "Kargo ücreti, teslim süresi, mağazadan teslim ve ödeme yöntemleri.",
     "iade-ve-cayma": "14 günlük cayma hakkı, iade adımları, istisnalar ve cayma formu.",
     "gizlilik-ve-guvenlik": "Güvenli ödeme (3D Secure), kart bilgilerinin korunması ve site güvenliği.",
     "kvkk-aydinlatma-metni": "6698 sayılı KVKK kapsamında kişisel verilerin işlenmesine ilişkin aydınlatma metni.",
     "cerez-politikasi": "Sitede kullanılan çerezler ve benzeri teknolojiler.",
+    "uyelik-sozlesmesi": "İstanbul Hac Umre Hediyelik site üyeliği koşulları.",
 }
 
 
@@ -117,27 +124,43 @@ def kargo_cumlesi():
             f'ücretsizdir. Siparişinizi Ümraniye\'deki mağazamızdan teslim almak isterseniz kargo ücreti alınmaz.')
 
 
-ODEME = f"""
-<p>Ödeme iki yolla yapılabilir:</p>
-<ul>
+if KART_AKTIF:
+    KART_MADDESI = f"""
  <li><b>Kredi kartı / banka kartı:</b> Ödeme, {k("BANKA")} sanal POS altyapısının 3D Secure doğrulamalı güvenli
-  ödeme sayfasında alınır. Kart bilgileriniz Satıcı'ya iletilmez ve Satıcı tarafından saklanmaz. Visa, Mastercard ve
-  Troy logolu kartlar kabul edilir; taksit seçenekleri varsa ödeme sayfasında gösterilir.</li>
- <li><b>Havale / EFT:</b> {k("BANKA")}, alıcı {k("UNVAN")}, IBAN {k("IBAN")}. Açıklamaya adınızı ve sipariş
-  numaranızı yazın. Ödeme, sipariş özetinin onaylandığı günden itibaren {k("ODEME_SURESI")} gün içinde yapılmazsa
-  sipariş iptal edilir; bu durumda Alıcı'ya hiçbir yükümlülük doğmaz.</li>
+  ödeme sayfasında alınır. Kart bilgileriniz yalnız bankanın sayfasına girilir; Satıcı'ya iletilmez ve Satıcı
+  tarafından saklanmaz. Visa, Mastercard ve Troy logolu kartlar kabul edilir; taksit seçenekleri varsa ödeme
+  sayfasında gösterilir. Ödeme onaylanmazsa sipariş ödenmemiş sayılır ve karttan tutar çekilmez.</li>"""
+else:
+    KART_MADDESI = f"""
+ <li><b>Kredi kartı / banka kartı:</b> Kartla ödeme, {k("BANKA")} sanal POS altyapısı tanımlandığında sipariş
+  adımlarında açılacaktır. Şu an siparişler yalnız Havale / EFT ile ödenebilir. Kartla ödeme açıldığında ödeme,
+  bankanın 3D Secure doğrulamalı güvenli ödeme sayfasında alınır; kart bilgileriniz Satıcı'ya iletilmez ve
+  saklanmaz.</li>"""
+
+ODEME = f"""
+<p>Ödeme yöntemi sipariş adımlarında seçilir:</p>
+<ul>{KART_MADDESI}
+ <li><b>Havale / EFT:</b> {k("BANKA")}, alıcı {k("UNVAN")}, IBAN {k("IBAN")}. Açıklamaya sipariş numaranızı
+  yazın. Ödeme, siparişin onaylandığı günden itibaren {k("ODEME_SURESI")} gün içinde hesabımıza geçmezse sipariş
+  iptal edilir; bu durumda Alıcı'ya hiçbir yükümlülük doğmaz.</li>
 </ul>
-<p>Fiyatlara KDV dahildir. Satış fiyatı ve kargo ücreti dışında ek ücret alınmaz. Satıcı, kart bilgilerinizi
- WhatsApp, telefon ya da e-postayla hiçbir zaman istemez.</p>
+<p>Fiyatlara KDV dahildir. Sitede ve sipariş adımlarında gösterilen fiyat, siparişte uygulanan fiyattır; sipariş
+ onaylandıktan sonra değiştirilemez. Satış fiyatı ve kargo ücreti dışında ek ücret alınmaz. Satıcı, kart
+ bilgilerinizi WhatsApp, telefon ya da e-postayla hiçbir zaman istemez.</p>
 """
 
 TESLIMAT_METNI = f"""
-<p>Ürünler, ödeme onaylandıktan sonra en geç {k("HAZIRLIK")} iş günü içinde {kargo_firmasi()} ile kargoya verilir
- ve Alıcı'nın bildirdiği teslimat adresinde Alıcı'ya ya da gösterdiği kişiye teslim edilir. Teslim süresi hiçbir
- durumda sipariş tarihinden itibaren 30 günü geçemez. Yalnız Türkiye içindeki adreslere gönderim yapılır.</p>
-<p>{kargo_cumlesi()} Kargo takip bilgisi WhatsApp ya da e-postayla iletilir.</p>
+<p><b>Adrese kargo:</b> Ürünler, ödeme hesabımıza geçtikten sonra en geç {k("HAZIRLIK")} iş günü içinde
+ {kargo_firmasi()} ile kargoya verilir ve Alıcı'nın bildirdiği teslimat adresinde Alıcı'ya ya da gösterdiği kişiye
+ teslim edilir. Yalnız Türkiye içindeki adreslere gönderim yapılır.</p>
+<p><b>Mağazadan teslim:</b> Siparişte bu seçeneği işaretlerseniz ürünler, ödeme hesabımıza geçtikten sonra en geç
+ {k("HAZIRLIK")} iş günü içinde {k("MAGAZA_ADRES")} adresindeki mağazamızda teslime hazırlanır. Hazır olunca sizi
+ ararız; ürünleri her gün 09:00–20:00 arasında teslim alabilirsiniz. Kargo ücreti alınmaz.</p>
+<p>Teslim süresi hiçbir durumda sipariş tarihinden itibaren 30 günü geçemez. {kargo_cumlesi()} Kargo takip
+ bilgisi e-posta ya da WhatsApp ile iletilir.</p>
 <p>Teslim alırken paketi kontrol edin. Hasarlı paketi kargo görevlisine tutanak tutturarak teslim almayabilirsiniz;
- bu durumda ürün sağlamıyla yeniden gönderilir.</p>
+ bu durumda ürün sağlamıyla yeniden gönderilir. Tutanak tutulmamış olması ayıplı ürüne ilişkin yasal haklarınızı
+ ortadan kaldırmaz.</p>
 """
 
 CAYMA = f"""
@@ -147,12 +170,15 @@ CAYMA = f"""
 <p>Cayma bildirimi süre içinde <a href="mailto:{k("EPOSTA")}">{k("EPOSTA")}</a> adresine e-postayla{(", " + k("KEP") + " KEP adresine") if k("KEP") else ""},
  {k("TELEFON")} numarasına WhatsApp'tan yazılı olarak ya da {k("ADRES")} adresine posta yoluyla gönderilir. Bunun
  için <a href="iade-ve-cayma.html#cayma-formu">cayma formu</a> kullanılabilir; açık bir beyan da yeterlidir.</p>
-<p>Alıcı, cayma bildirimini gönderdiği günden itibaren 10 gün içinde ürünü {iade_kargosu()} ile Satıcı'ya geri
- gönderir ya da mağazaya elden teslim eder. Bu taşıyıcıyla yapılan iadede Alıcı'dan iade masrafı istenmez.
+<p>Alıcı, cayma bildirimini gönderdiği günden itibaren <b>14 gün</b> içinde ürünü {iade_kargosu()} ile Satıcı'ya
+ geri gönderir ya da mağazaya elden teslim eder. Bu taşıyıcıyla yapılan iadede Alıcı'dan iade masrafı istenmez.
  Taşıyıcının Alıcı'nın bulunduğu yerde şubesi yoksa Satıcı, ürünü hiçbir ek masraf istemeden Alıcı'dan teslim
  alınmasını sağlar.</p>
-<p>Satıcı, ürünün iade için taşıyıcıya teslim edildiği günden itibaren 14 gün içinde ürün bedelini ve varsa
- teslimat masrafını tek seferde, Alıcı'ya hiçbir masraf ya da yükümlülük yüklemeden iade eder. Kartla yapılan
+<p>Satıcı, ürünün iade için Satıcı'nın belirttiği taşıyıcıya teslim edildiği günden itibaren 14 gün içinde ürün
+ bedelini ve varsa teslimat masrafını tek seferde, Alıcı'ya hiçbir masraf ya da yükümlülük yüklemeden iade eder.
+ Ürün başka bir yolla gönderilirse ya da mağazaya getirilirse bu süre ürünün Satıcı'ya ulaştığı gün başlar. Cayma
+ hakkı ürün teslim edilmeden önce kullanılırsa ödemeler, cayma bildiriminin Satıcı'ya ulaştığı günden itibaren 14
+ gün içinde iade edilir. Kartla yapılan
  ödemeler ödemenin yapıldığı karta, Havale / EFT ödemeleri Alıcı'nın bildirdiği banka hesabına iade edilir.
  İadenin kart hesabına yansıma süresi kartı veren bankaya bağlıdır.</p>
 <p>Ürünün işleyişine, teknik özelliklerine ve kullanım talimatlarına uygun olmayan kullanımdan doğan değişiklik ve
@@ -167,10 +193,11 @@ ISTISNALAR = """
  <li>Çabuk bozulabilen ya da son kullanma tarihi geçebilecek ürünler.</li>
  <li>Tesliminden sonra ambalajı, bandı, mührü ya da paketi açılmış olup iadesi sağlık ve hijyen açısından uygun
   olmayan ürünler (ör. ambalajı açılmış hurma, zemzem ve diğer gıdalar; kapağı ya da koruyucu bandı açılmış koku,
-  kolonya ve esanslar; ambalajı açılmış iç giyim ve kefen).</li>
+  kolonya ve esanslar; ambalajı açılmış iç giyim).</li>
  <li>Tesliminden sonra başka ürünlerle karışan ve doğası gereği ayrıştırılması mümkün olmayan ürünler.</li>
- <li>Tesliminden sonra ambalajı, bandı, mührü ya da paketi açılmış kitaplar (Kur'an-ı Kerim ve diğer basılı
-  kitaplar).</li>
+ <li>Koruyucu ambalajıyla (jelatin, bant vb.) teslim edilip tesliminden sonra bu ambalajı açılmış kitaplar
+  (Kur'an-ı Kerim ve diğer basılı kitaplar). Koruyucu ambalajı olmadan teslim edilen kitaplarda cayma hakkı
+  geçerlidir.</li>
 </ul>
 <p>Ambalajı açılmamış gıda, koku ürünleri ve kitaplarda cayma hakkı geçerlidir. Ayıplı ürünlerde Alıcı'nın yasal
  hakları bu istisnalardan etkilenmez.</p>
@@ -186,18 +213,24 @@ UYUSMAZLIK = f"""
 
 SIPARIS_AKISI = f"""
 <ol>
- <li><b>Sepet:</b> Ürünler sayfasında beğendiğiniz ürünleri sepete ekleyin. Sepetinizde adetleri değiştirebilir,
-  ürünleri çıkarabilir; ara toplamı, kargo ücretini ve KDV dahil toplam tutarı görebilirsiniz.</li>
- <li><b>Ön bilgilendirme:</b> Sepetin altındaki bağlantılardan <a href="on-bilgilendirme-formu.html">Ön
-  Bilgilendirme Formu</a>'nu ve <a href="mesafeli-satis-sozlesmesi.html">Mesafeli Satış Sözleşmesi</a>'ni okuyun;
-  onay kutusunu işaretleyip “Siparişimi WhatsApp'tan gönder”e basın. Sepetinizin listesi tek mesajla bize ulaşır.</li>
- <li><b>Sipariş özeti:</b> Stok ve fiyatı teyit edip size ürünleri, adetleri, toplam tutarı (KDV ve kargo dahil),
-  teslimat bilgilerini ve bu metinlerin bağlantılarını içeren sipariş özetini WhatsApp ya da e-postayla iletiriz.</li>
- <li><b>Onay ve ödeme:</b> Sipariş özetini onayladığınızda siparişiniz kesinleşir ve ödeme yükümlülüğü doğar.
-  Ödemeyi kredi kartı / banka kartıyla ({k("BANKA")} 3D Secure güvenli ödeme sayfası) ya da Havale / EFT ile
-  yaparsınız.</li>
- <li><b>Teslimat:</b> Ödeme onaylanınca ürünleriniz en geç {k("HAZIRLIK")} iş günü içinde kargoya verilir ya da
-  mağazamızda teslime hazırlanır.</li>
+ <li><b>Sepet:</b> Mağaza sayfasında ürünleri sepete ekleyin. Sepet sayfasında adetleri değiştirebilir, ürünleri
+  çıkarabilir; ara toplamı, kargo ücretini ve KDV dahil toplam tutarı görebilirsiniz. “Siparişi tamamla”ya basın.</li>
+ <li><b>Üyelik:</b> Üye girişi yapabilir, üye olabilir ya da <b>üye olmadan</b> devam edebilirsiniz. Sipariş vermek
+  için üyelik zorunlu değildir.</li>
+ <li><b>Teslimat:</b> Ad, soyad, cep telefonu ve e-posta bilgilerinizi yazın; adrese kargo ya da mağazadan teslim
+  seçeneğini seçin.</li>
+ <li><b>Fatura:</b> Bireysel ya da kurumsal faturayı seçin; fatura adresi teslimat adresinden farklıysa yazın.</li>
+ <li><b>Kontrol ve ödeme:</b> Bilgilerinizin, ürünlerin, kargo ücretinin ve KDV dahil toplam tutarın özeti gösterilir;
+  her bölümü “Değiştir” ile düzeltebilirsiniz. Ödeme yöntemini seçin. Sizin bilgileriniz ve siparişinizdeki ürünlerle
+  doldurulmuş <a href="on-bilgilendirme-formu.html">Ön Bilgilendirme Formu</a>'nu ve
+  <a href="mesafeli-satis-sozlesmesi.html">Mesafeli Satış Sözleşmesi</a>'ni okuyun, iki ayrı onay kutusunu işaretleyin
+  ve “Siparişi onayla”ya basın. <b>Bu düğmeye bastığınızda siparişiniz kesinleşir ve ödeme yükümlülüğü altına
+  girersiniz.</b></li>
+ <li><b>Sipariş onayı:</b> Sipariş numaranızın, ödeme bilgilerinin, siparişinizin ve sözleşmelerinizin yer aldığı
+  kalıcı bir sipariş sayfası açılır. Bu sayfanın bağlantısını saklayabilir, yazdırabilir ya da PDF olarak
+  kaydedebilirsiniz. Üyeyseniz siparişleriniz “Hesabım → Siparişlerim”de de durur.</li>
+ <li><b>Teslimat:</b> Ödemeniz hesabımıza geçince ürünleriniz en geç {k("HAZIRLIK")} iş günü içinde kargoya verilir
+  ya da mağazamızda teslime hazırlanır.</li>
 </ol>
 """
 
@@ -208,16 +241,17 @@ SIPARIS_AKISI = f"""
 def obf_metni():
     return f"""
 <p>Bu form, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca,
- siparişinizi onaylamadan önce sizi bilgilendirmek için hazırlanmıştır. Siparişinizdeki ürünler, adetler ve tutarlar
- size iletilen sipariş özetinde yazılır; sipariş özeti bu formun ayrılmaz parçasıdır.</p>
+ siparişinizi onaylamadan önce sizi bilgilendirmek için hazırlanmıştır. Sipariş adımlarında formun 2. ve 3.
+ bölümlerine sizin bilgileriniz ve siparişinizdeki ürünler, adetler ve tutarlar eklenir.</p>
 <h2>1. Satıcı</h2>
 {satici_tablosu()}
 <h2>2. Alıcı</h2>
-<p>Siparişte bildirdiğiniz ad soyad, teslimat ve fatura adresi, telefon ve e-posta bilgileri.</p>
+<div class="sp-alici"><p>Siparişte bildirdiğiniz ad soyad, teslimat ve fatura adresi, telefon ve e-posta bilgileri.</p></div>
 <h2>3. Ürünlerin temel nitelikleri ve fiyatı</h2>
 <p>Ürünlerin temel nitelikleri (malzeme, ölçü, içerik, menşe vb.) ürün sayfalarında ve ürün fotoğraflarında yer
  alır. Sitede gösterilen fiyatlara KDV dahildir. Siparişteki ürünler, adetleri, birim ve toplam fiyatları ile kargo
- ücreti sepetinizde ve size iletilen sipariş özetinde gösterilir.</p>
+ ücreti aşağıda ve sipariş adımlarındaki özette gösterilir.</p>
+<div class="sp-urunler"></div>
 <h2>4. Ödeme</h2>
 {ODEME}
 <h2>5. Teslimat</h2>
@@ -230,9 +264,10 @@ def obf_metni():
 {UYUSMAZLIK}
 <h2>9. Siparişin verilmesi, düzeltilmesi ve sözleşmenin saklanması</h2>
 {SIPARIS_AKISI}
-<p>Siparişi kesinleştirmeden önce sepetinizdeki adetleri değiştirebilir, sipariş özetinde gördüğünüz hatalı bir
- bilgiyi (adres, adet, ürün) bize yazarak düzelttirebilirsiniz. Sipariş özeti ve bu metinler WhatsApp ya da e-posta
- yazışmanızda kalıcı olarak saklanır; Satıcı bu kayıtları 3 yıl saklar. Sözleşme dili Türkçedir.</p>
+<p>Siparişi onaylamadan önce her adıma geri dönüp bilgilerinizi, sepetteki ürünleri ve adetleri düzeltebilirsiniz.
+ Siparişiniz, bu form ve Mesafeli Satış Sözleşmesi, onaydan sonra size verilen kalıcı sipariş sayfasında durur;
+ yazdırabilir ya da PDF olarak kaydedebilirsiniz. Satıcı sipariş kayıtlarını, onay zamanını ve onayladığınız metnin
+ sürümünü 3 yıl saklar. Sözleşme dili Türkçedir.</p>
 <h2>10. Kişisel veriler</h2>
 <p>Kişisel verileriniz <a href="kvkk-aydinlatma-metni.html">KVKK Aydınlatma Metni</a>'nde anlatıldığı şekilde
  işlenir.</p>
@@ -244,17 +279,17 @@ def mss_metni():
 <h2>Madde 1 – Taraflar</h2>
 <p><b>Satıcı</b></p>
 {satici_tablosu()}
-<p><b>Alıcı</b>: Siparişte adı soyadı, teslimat ve fatura adresi, telefonu ve e-posta adresi bildirilen kişi.</p>
+<p><b>Alıcı</b></p>
+<div class="sp-alici"><p>Siparişte adı soyadı, teslimat ve fatura adresi, telefonu ve e-posta adresi bildirilen kişi.</p></div>
 <h2>Madde 2 – Konu</h2>
-<p>Bu sözleşmenin konusu, Alıcı'nın {k("SITE")} internet sitesinde sepetini oluşturup uzaktan iletişim araçlarıyla
- (internet sitesi, WhatsApp, e-posta) sipariş verdiği, nitelikleri ve satış fiyatı sipariş özetinde yazılı
- ürünlerin satışı ve teslimidir. Tarafların hak ve yükümlülükleri 6502 sayılı Tüketicinin Korunması Hakkında Kanun
+<p>Bu sözleşmenin konusu, Alıcı'nın {k("SITE")} internet sitesi üzerinden sipariş verdiği, nitelikleri ve satış
+ fiyatı Madde 3'te yazılı ürünlerin satışı ve teslimidir. Tarafların hak ve yükümlülükleri 6502 sayılı Tüketicinin Korunması Hakkında Kanun
  ve Mesafeli Sözleşmeler Yönetmeliği'ne tabidir. Alıcı, siparişi onaylamadan önce
  <a href="on-bilgilendirme-formu.html">Ön Bilgilendirme Formu</a>'nu okuyup bilgi edindiğini kabul eder.</p>
 <h2>Madde 3 – Ürünler, fiyat ve ödeme</h2>
-<p>Siparişteki ürünler, adetleri, birim ve toplam fiyatları (KDV dahil) ile kargo ücreti Alıcı'ya iletilen sipariş
- özetinde gösterilir; sipariş özeti bu sözleşmenin ayrılmaz parçasıdır. Ürünlerin temel nitelikleri ürün
- sayfalarında yazılıdır.</p>
+<p>Siparişteki ürünler, adetleri, birim ve toplam fiyatları (KDV dahil) ile kargo ücreti aşağıda ve sipariş
+ sayfasında gösterilir. Ürünlerin temel nitelikleri ürün sayfalarında yazılıdır.</p>
+<div class="sp-urunler"></div>
 {ODEME}
 <h2>Madde 4 – Teslimat</h2>
 {TESLIMAT_METNI}
@@ -262,10 +297,12 @@ def mss_metni():
 <ul>
  <li>Satıcı, ürünü sağlam, eksiksiz, siparişte belirtilen niteliklere uygun olarak ve varsa garanti belgesi ve
   kullanım kılavuzuyla teslim eder.</li>
- <li>Satıcı, stokta kalmaması gibi bir sebeple ürünü teslim edemeyeceğini anlarsa bunu öğrendiği günden itibaren
-  3 gün içinde Alıcı'ya bildirir ve aldığı tüm ödemeleri en geç 14 gün içinde iade eder.</li>
- <li>Ürün 30 gün içinde teslim edilmezse Alıcı sözleşmeyi feshedebilir; bu durumda ödemeler 14 gün içinde iade
-  edilir.</li>
+ <li>Satıcı siparişi taahhüt ettiği sürede, her hâlde sipariş tarihinden itibaren 30 gün içinde ifa eder.</li>
+ <li>Ürünün stokta bulunmaması, ifanın imkânsızlaşması sayılmaz. Satıcı, sözleşmenin ifasının imkânsızlaştığını ileri
+  sürerse bunu öğrendiği tarihten itibaren 3 gün içinde Alıcı'ya yazılı olarak ya da kalıcı veri saklayıcısıyla
+  bildirir ve teslimat masrafları dahil tüm ödemeleri bildirim tarihinden itibaren en geç 14 gün içinde iade eder.</li>
+ <li>Ürün süresi içinde teslim edilmezse Alıcı sözleşmeyi feshedebilir; bu durumda teslimat masrafları dahil
+  ödemeler, fesih bildiriminin Satıcı'ya ulaştığı tarihten itibaren 14 gün içinde iade edilir.</li>
 </ul>
 <h2>Madde 6 – Alıcının yükümlülükleri</h2>
 <ul>
@@ -280,13 +317,17 @@ def mss_metni():
 <h2>Madde 9 – Ayıplı ürün</h2>
 <p>Ürün ayıplı çıkarsa Alıcı, 6502 sayılı Kanun'un 11. maddesi uyarınca; bedel iadesiyle sözleşmeden dönme, ayıp
  oranında bedel indirimi, masrafları Satıcı'ya ait olmak üzere ücretsiz onarım ya da imkân varsa ayıpsız bir
- benzeriyle değişim haklarından birini kullanabilir. Ayıplı ürünün gönderim masrafları Satıcı'ya aittir.</p>
+ benzeriyle değişim haklarından birini kullanabilir. Satıcı, teslimden itibaren iki yıl içinde ortaya çıkan
+ ayıplardan 6502 sayılı Kanun'un 12. maddesi uyarınca sorumludur. Ayıplı ürünün gönderim masrafları Satıcı'ya
+ aittir.</p>
 <h2>Madde 10 – Uyuşmazlıklar</h2>
 {UYUSMAZLIK}
 <h2>Madde 11 – Yürürlük</h2>
-<p>Bu sözleşme, Alıcı'nın sepetteki onay kutusunu işaretleyerek siparişini göndermesi ve Satıcı'nın ilettiği
- sipariş özetini onaylamasıyla kurulur. Sipariş özeti, Ön Bilgilendirme Formu ve bu sözleşme Alıcı'nın WhatsApp ya
- da e-posta yazışmasında kalıcı olarak saklanır; Satıcı bu kayıtları 3 yıl saklar.</p>
+<p>Bu sözleşme, Alıcı'nın ödeme adımında Ön Bilgilendirme Formu'nu ve bu sözleşmeyi okuduğunu iki ayrı kutuyu
+ işaretleyerek onaylaması ve “Siparişi onayla” düğmesine basmasıyla kurulur. Siparişin onay zamanı, onaylanan metnin
+ sürümü ve sipariş bilgileri Satıcı tarafından 3 yıl saklanır. Sipariş, Ön Bilgilendirme Formu ve bu sözleşme,
+ onaydan sonra Alıcı'ya verilen kalıcı sipariş sayfasında durur; Alıcı bunları yazdırabilir ya da PDF olarak
+ kaydedebilir.</p>
 """
 
 
@@ -298,17 +339,23 @@ def rehber_metni():
 {SIPARIS_AKISI}
 <h2>Hatalı bilgiyi nasıl düzeltirim?</h2>
 <p>Siparişi kesinleştirmeden önce her adımda düzeltme yapabilirsiniz: sepette adetleri değiştirebilir ya da ürünleri
- çıkarabilirsiniz; size iletilen sipariş özetinde bir yanlışlık görürseniz onaylamadan önce bize yazmanız yeterli.
+ çıkarabilirsiniz; ödeme adımındaki özette her bölümün yanındaki “Değiştir” ile ilgili adıma dönebilirsiniz. Üst
+ kısımdaki adım çubuğundan tamamladığınız adımlara geri gidebilirsiniz.
  Siparişi onayladıktan sonra fark ettiğiniz bir hata için hemen {k("TELEFON")} (WhatsApp) ya da
  <a href="mailto:{k("EPOSTA")}">{k("EPOSTA")}</a> adresinden bize ulaşın.</p>
 <h2>Sözleşme saklanıyor mu, nasıl erişirim?</h2>
-<p>Evet. Sipariş özeti, Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi bağlantılarıyla birlikte size WhatsApp ya
- da e-postayla iletilir ve yazışmanızda kalıcı olarak durur. Satıcı bu kayıtları 3 yıl saklar; istediğiniz zaman
- bir örneğini isteyebilirsiniz. Genel metinler her zaman <a href="mesafeli-satis-sozlesmesi.html">Mesafeli Satış
+<p>Evet. Siparişi onayladığınızda açılan sipariş sayfasında siparişiniz, Ön Bilgilendirme Formu ve Mesafeli Satış
+ Sözleşmesi sizin bilgilerinizle birlikte durur. Bu sayfanın bağlantısı size özeldir; saklayabilir, yazdırabilir ya
+ da PDF olarak kaydedebilirsiniz. Üyeyseniz “Hesabım → Siparişlerim”den de açabilirsiniz. Satıcı bu kayıtları 3 yıl
+ saklar; istediğiniz zaman bir örneğini isteyebilirsiniz. Genel metinler her zaman <a href="mesafeli-satis-sozlesmesi.html">Mesafeli Satış
  Sözleşmesi</a> ve <a href="on-bilgilendirme-formu.html">Ön Bilgilendirme Formu</a> sayfalarındadır.</p>
 <h2>Ödeme güvenli mi?</h2>
-<p>Kartla ödemeler {k("BANKA")}'nın 3D Secure doğrulamalı güvenli ödeme sayfasında alınır; kart bilgileriniz
+<p>{"Kartla ödemeler" if KART_AKTIF else "Kartla ödeme açıldığında ödemeler"} {k("BANKA")}'nın 3D Secure doğrulamalı güvenli ödeme sayfasında alınır; kart bilgileriniz
  bize ulaşmaz ve saklanmaz. Ayrıntılar: <a href="gizlilik-ve-guvenlik.html">Gizlilik ve Güvenli Ödeme</a>.</p>
+<h2>Üye olmak zorunda mıyım?</h2>
+<p>Hayır. Üye olmadan da sipariş verebilirsiniz. Üye olursanız siparişlerinizi tek yerden takip eder, adres ve fatura
+ bilgilerinizi bir sonraki siparişte hazır bulursunuz. Koşullar: <a href="uyelik-sozlesmesi.html">Üyelik
+ Sözleşmesi</a>.</p>
 <h2>Sorun çıkarsa</h2>
 {UYUSMAZLIK}
 <p>İade ve cayma için: <a href="iade-ve-cayma.html">İade ve Cayma Hakkı</a>. Kişisel verileriniz:
@@ -331,7 +378,8 @@ def teslimat_metni():
 <h2>Ödeme yöntemleri</h2>
 {ODEME}
 <h2>Fatura</h2>
-<p>Siparişinizin faturası adınıza ya da bildirdiğiniz şirket adına düzenlenir ve elektronik olarak iletilir.</p>
+<p>Siparişinizin faturası, sipariş adımında bildirdiğiniz bilgilerle adınıza (bireysel) ya da şirketiniz adına
+ (kurumsal) düzenlenir ve ürünle birlikte ya da e-postayla iletilir.</p>
 """
 
 
@@ -346,18 +394,18 @@ def iade_metni():
   Aşağıdaki cayma formunu kullanabilir ya da adınızla ve siparişinizle kısa bir açıklama yazabilirsiniz.</li>
  <li>Havale / EFT ile ödediyseniz para iadesi için adınıza kayıtlı IBAN'ı bildirin. Kartla ödediyseniz iade,
   ödeme yaptığınız karta yapılır.</li>
- <li>Ürünü, bildiriminizden itibaren 10 gün içinde, mümkünse orijinal kutusuyla {iade_kargosu()} ile şu adrese
+ <li>Ürünü, bildiriminizden itibaren 14 gün içinde, mümkünse orijinal kutusuyla {iade_kargosu()} ile şu adrese
   gönderin ya da mağazamıza getirin: {k("ADRES")}. Bu kargoyla iade ücretsizdir.</li>
- <li>Ürün bedeli ve varsa ödediğiniz kargo ücreti, ürünü kargoya verdiğiniz günden itibaren en geç 14 gün içinde
-  tek seferde iade edilir.</li>
+ <li>Ürün bedeli ve varsa ödediğiniz kargo ücreti, ürünü belirttiğimiz kargoya verdiğiniz günden (başka bir yolla
+  gönderirseniz ürünün bize ulaştığı günden) itibaren en geç 14 gün içinde tek seferde iade edilir.</li>
 </ol>
 <h2>Cayma hakkının kullanılamayacağı ürünler</h2>
 {ISTISNALAR}
 <h2>Ayıplı (kusurlu) ürün</h2>
 <p>Size ulaşan ürün kusurlu, hasarlı ya da siparişinizden farklıysa fotoğrafıyla birlikte bize yazın. 6502 sayılı
  Kanun'un 11. maddesi uyarınca bedel iadesiyle sözleşmeden dönme, bedel indirimi, ücretsiz onarım ya da ayıpsız
- benzeriyle değişim haklarından birini seçebilirsiniz. Ayıplı ürünün gönderim masrafları bize aittir; bu haklar 14
- günlük cayma süresiyle sınırlı değildir.</p>
+ benzeriyle değişim haklarından birini seçebilirsiniz. Teslimden itibaren iki yıl içinde ortaya çıkan ayıplardan
+ sorumluyuz. Ayıplı ürünün gönderim masrafları bize aittir; bu haklar 14 günlük cayma süresiyle sınırlı değildir.</p>
 <h2 id="cayma-formu">Cayma formu</h2>
 <p>Bu formu yalnız sözleşmeden cayma hakkınızı kullanmak istediğinizde doldurup
  <a href="mailto:{k("EPOSTA")}">{k("EPOSTA")}</a> adresine e-postayla ya da aşağıdaki adrese gönderin. Formu
@@ -382,6 +430,7 @@ def guvenlik_metni():
 <p>{k("SITE")} sitesinin bütün sayfaları SSL/TLS sertifikasıyla şifrelenmiş HTTPS bağlantısı üzerinden açılır.
  Tarayıcınızın adres çubuğundaki kilit simgesi bağlantının şifreli olduğunu gösterir.</p>
 <h2>Kartla güvenli ödeme</h2>
+{"" if KART_AKTIF else '<p class="uyari-kutu">Kartla ödeme, ' + k("BANKA") + ' sanal POS altyapısı tanımlandığında açılacaktır. Şu an siparişler Havale / EFT ile ödenir. Açıldığında ödeme aşağıdaki şekilde alınır.</p>'}
 <ul>
  <li>Kredi kartı ve banka kartı ödemeleri {k("BANKA")} sanal POS altyapısıyla alınır.</li>
  <li>Ödeme <b>3D Secure</b> ile doğrulanır: kartınızı veren banka, ödemeyi onaylamanız için cep telefonunuza tek
@@ -413,14 +462,20 @@ def kvkk_metni():
 <p>{k("UNVAN")} (“Şirket”), {k("ADRES")}. MERSİS: {k("MERSIS")}. E-posta: {k("EPOSTA")}{kep_ek()}.</p>
 <h2>2. İşlenen kişisel veriler</h2>
 <ul>
- <li><b>Kimlik:</b> ad soyad; fatura için vergi ya da T.C. kimlik numarası (bildirirseniz).</li>
+ <li><b>Kimlik:</b> ad soyad; fatura için T.C. kimlik numarası (bireysel faturada isteğe bağlı), kurumsal faturada
+  firma unvanı, vergi dairesi ve vergi numarası.</li>
  <li><b>İletişim:</b> telefon numarası, e-posta, teslimat ve fatura adresi.</li>
  <li><b>Müşteri işlemi:</b> sepet ve sipariş bilgileri, sipariş özeti, fatura, talep ve şikâyetler, WhatsApp,
   e-posta ya da telefonla yaptığımız yazışmalar.</li>
  <li><b>Finans:</b> ödemenin sonucu (onay, tutar, tarih) ve Havale / EFT dekont bilgileri; iade için bildirdiğiniz
   IBAN. Kart numarası, son kullanma tarihi ve güvenlik kodu Şirket'e ulaşmaz; bunları ödemeyi alan banka işler.</li>
- <li><b>İşlem güvenliği ve ziyaret istatistiği:</b> sayfa ziyaretleri, cihaz türü (telefon, tablet, bilgisayar),
-  IP adresinden tahmin edilen şehir ve ülke. IP adresiniz kaydedilmez; ziyaretçiler, her gün değişen gizli bir
+ <li><b>Üyelik (üye olursanız):</b> e-posta adresi, ad soyad, telefon, şifrenizin geri çevrilemez özeti (şifrenizin
+  kendisi saklanmaz ve kimse tarafından görülemez), üyelik tarihi, Üyelik Sözleşmesi onayı ve son siparişinizdeki
+  teslimat ve fatura bilgileri.</li>
+ <li><b>İşlem güvenliği:</b> sipariş verdiğinizde ve üye olduğunuzda; IP adresi, tarayıcı bilgisi, onay zamanı ve
+  onayladığınız sözleşme metninin sürümü.</li>
+ <li><b>Ziyaret istatistiği:</b> sayfa ziyaretleri, cihaz türü (telefon, tablet, bilgisayar), IP adresinden tahmin
+  edilen şehir ve ülke. Ziyaret istatistiğinde IP adresiniz kaydedilmez; ziyaretçiler, her gün değişen gizli bir
   anahtarla üretilen ve sizi tanımlamaya yaramayan kısa bir özetle sayılır.</li>
 </ul>
 <h2>3. Amaçlar ve hukuki sebepler</h2>
@@ -431,6 +486,11 @@ def kvkk_metni():
  <tr><td>Fatura düzenlenmesi, ticari defter ve belgelerin tutulması, tüketici ve e-ticaret mevzuatından doğan
   yükümlülükler, yetkili kurumların taleplerinin karşılanması</td><td>Kanunlarda açıkça öngörülmesi ve hukuki
   yükümlülük (a, ç)</td></tr>
+ <tr><td>Üyelik hesabının açılması, girişin sağlanması, siparişlerin hesapta listelenmesi ve bilgilerin bir sonraki
+  siparişte hazır gelmesi</td><td>Sözleşmenin kurulması ve ifası (c)</td></tr>
+ <tr><td>Sipariş ve üyelik onaylarının ispatı için IP adresi, onay zamanı ve metin sürümünün kaydı; kötüye kullanımın
+  ve dolandırıcılığın önlenmesi</td><td>Hukuki yükümlülük (ç), bir hakkın tesisi ve korunması (e), meşru menfaat
+  (f)</td></tr>
  <tr><td>Uyuşmazlık hâlinde hakların korunması</td><td>Bir hakkın tesisi, kullanılması ya da korunması (e)</td></tr>
  <tr><td>Sitenin güvenliği, hataların giderilmesi, kimliksiz ziyaret istatistikleri</td><td>Meşru menfaat (f)</td></tr>
 </table>
@@ -439,19 +499,29 @@ def kvkk_metni():
 <p><b>Yurt içinde:</b> ürünün teslimi için kargo firmasına (ad, adres, telefon); ödeme ve iade için
  {k("BANKA")}'ya; muhasebe ve fatura işlemleri için mali müşavirimize ve elektronik fatura hizmet sağlayıcısına;
  talep hâlinde yetkili kamu kurum ve kuruluşlarına ve uyuşmazlıkta avukatımıza, amaçla sınırlı olarak.</p>
-<p><b>Yurt dışında:</b> sitemiz ve sipariş kayıtlarımız, hizmet aldığımız şirketlerin yurt dışındaki sunucularında
- çalışır: GitHub, Inc. (sitenin barındırılması, ABD), Cloudflare, Inc. (ziyaret istatistiği ve güvenlik, ABD),
- Umami Software, Inc. (çerezsiz ziyaret istatistiği), Contabo GmbH (sipariş ve muhasebe yazılımımızın sunucusu)
- ve Google LLC (yazı tipleri, ABD). Haritayı ya da canlı yayını açarsanız Google'a
- (Google Haritalar, YouTube), WhatsApp'tan yazarsanız WhatsApp/Meta'ya bağlanırsınız. Bu aktarımlar KVKK'nın 9.
- maddesindeki şartlara uygun olarak yapılır.</p>
+<p><b>Yurt dışında:</b> sitemiz, sipariş ve üyelik kayıtlarımız hizmet aldığımız şirketlerin yurt dışındaki
+ sunucularında çalışır:</p>
+<ul>
+ <li>GitHub, Inc. (ABD): sitenin barındırılması,</li>
+ <li>Cloudflare, Inc. (ABD): site güvenliği, ziyaret istatistiği, sipariş ve üyelik kayıtlarının tutulduğu sunucu,
+  bazı yazılım kitaplıklarının dağıtımı,</li>
+ <li>Contabo GmbH (Almanya merkezli): sipariş ve muhasebe yazılımımızın (Odoo) sunucusu,</li>
+ <li>Umami Software, Inc. (ABD): çerezsiz ziyaret istatistiği,</li>
+ <li>Google LLC (ABD): yazı tipleri; açtığınızda Google Haritalar ve YouTube,</li>
+ <li>Open-Meteo (Avrupa): ana sayfadaki Mekke ve Medine hava durumu bilgisi.</li>
+</ul>
+<p>Sitedeki bazı içerikler (canlı yayın kaynağı, tablo görselleri) üçüncü kişilerin sunucularından yüklenir; bu
+ durumda tarayıcınız o sunuculara bağlanır. WhatsApp'tan yazarsanız WhatsApp/Meta Platforms'a bağlanırsınız.
+ {"Yurt dışına aktarımlar KVKK'nın 9. maddesi uyarınca Kişisel Verileri Koruma Kurulunun ilan ettiği standart sözleşmeler imzalanıp Kuruma bildirilerek yapılır." if STANDART_SOZLESME else "Yurt dışına aktarımlar, KVKK'nın 9. maddesinde sayılan uygun güvenceler sağlanarak yapılır; bu kapsamdaki standart sözleşme süreçlerimiz sürmektedir."}</p>
 <h2>5. Toplama yöntemi</h2>
-<p>Kişisel veriler; sitedeki sepet ve sipariş adımları, WhatsApp, e-posta ve telefon görüşmeleri, ödeme
+<p>Kişisel veriler; sitedeki sepet, sipariş ve üyelik formları, WhatsApp, e-posta ve telefon görüşmeleri, ödeme
  sağlayıcısından gelen ödeme sonucu ve ziyaret istatistiği araçlarıyla, kısmen otomatik yollarla toplanır.</p>
 <h2>6. Saklama süresi</h2>
 <p>Veriler, işlendikleri amaç için gereken ve ilgili mevzuatta öngörülen süre boyunca (ör. mesafeli satış kayıtları
  için 3 yıl, ticari defter ve belgeler için 10 yıl) saklanır; süre bitince silinir, yok edilir ya da anonim hâle
- getirilir.</p>
+ getirilir. Üyelik bilgileri üyeliğiniz sürdükçe saklanır; “Hesabım” sayfasından üyeliğinizi sildiğinizde silinir
+ (verdiğiniz siparişlerin kayıtları yukarıdaki yasal süreler boyunca üyelikten ayrı olarak saklanır). Üye girişi
+ oturumları 30 gün sonra kendiliğinden kapanır.</p>
 <h2>7. Haklarınız (KVKK md. 11)</h2>
 <ul>
  <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi isteme,</li>
@@ -482,9 +552,14 @@ def cerez_metni():
  <tr><th>Ad</th><th>Amaç</th><th>Tür</th><th>Süre</th></tr>
  <tr><td>hu_sepet (yerel depo)</td><td>Sepetinizdeki ürünleri ve adetleri hatırlar.</td><td>Zorunlu</td><td>Siz silene kadar</td></tr>
  <tr><td>hu-cerez-bilgi (yerel depo)</td><td>Çerez bilgilendirmesini kapattığınızı hatırlar.</td><td>Zorunlu</td><td>Siz silene kadar</td></tr>
+ <tr><td>hu_oturum, hu_uye (yerel depo)</td><td>Üye girişi yaptıysanız oturumunuzu ve menüde gösterilen adınızı hatırlar.</td><td>Zorunlu</td><td>Çıkış yapana kadar; oturum en çok 30 gün</td></tr>
+ <tr><td>hu_siparislerim (yerel depo)</td><td>Bu cihazdan verdiğiniz siparişlerin sipariş sayfası bağlantılarını hatırlar.</td><td>Zorunlu</td><td>Siz silene kadar</td></tr>
+ <tr><td>hu_siparis_form, hu_siparis_adim, hu_misafir (oturum deposu)</td><td>Sipariş adımlarında yazdığınız bilgileri sayfa yenilense de korur.</td><td>Zorunlu</td><td>Sipariş tamamlanınca ya da sekme kapanınca silinir</td></tr>
  <tr><td>Oturum deposu (sessionStorage)</td><td>Sayfa içi görünüm tercihleri (ör. açılan bölümler).</td><td>Zorunlu</td><td>Sekme kapanınca silinir</td></tr>
 </table>
-<p>Bu bilgiler bilgisayarınızda ya da telefonunuzda kalır; sepetiniz siz WhatsApp'tan göndermedikçe bize ulaşmaz.</p>
+<p>Bu bilgiler bilgisayarınızda ya da telefonunuzda kalır; sepetiniz ve sipariş bilgileriniz siz siparişi onaylayana
+ ya da WhatsApp'tan gönderene kadar bize ulaşmaz. Üye girişinde çerez kullanılmaz; oturumunuz tarayıcınızın yerel
+ deposunda tutulur.</p>
 <h2>Ziyaret istatistikleri</h2>
 <p>Kaç kişinin hangi sayfaları ziyaret ettiğini Umami, Cloudflare Web Analytics ve kendi sayacımızla ölçüyoruz.
  Bu araçlar çerez kullanmaz, IP adresinizi saklamaz ve sizi tanımlayan bir kimlik oluşturmaz.</p>
@@ -500,6 +575,58 @@ def cerez_metni():
 """
 
 
+def uyelik_metni():
+    return f"""
+<h2>Madde 1 – Taraflar</h2>
+{satici_tablosu()}
+<p><b>Üye</b>: {k("SITE")} sitesinde üyelik formunu doldurup bu sözleşmeyi kabul eden kişi.</p>
+<h2>Madde 2 – Konu</h2>
+<p>Bu sözleşme, sitedeki ücretsiz üyeliğin koşullarını düzenler. Üyelik isteğe bağlıdır; sipariş vermek için üye olmak
+ zorunlu değildir. Üyelik, Üye'ye herhangi bir ücret ya da alım yükümlülüğü getirmez.</p>
+<h2>Madde 3 – Üyelikle sağlananlar</h2>
+<ul>
+ <li>Verilen siparişlerin ve sözleşmelerinin “Hesabım → Siparişlerim” sayfasında listelenmesi,</li>
+ <li>iletişim, teslimat ve fatura bilgilerinin bir sonraki siparişte hazır gelmesi,</li>
+ <li>üyelik bilgilerinin ve şifrenin güncellenmesi, üyeliğin istenildiği zaman silinmesi.</li>
+</ul>
+<h2>Madde 4 – Üye'nin yükümlülükleri</h2>
+<ul>
+ <li>Üye, üyelik formunda doğru ve kendisine ait bilgiler verir; bilgileri değişirse günceller.</li>
+ <li>Şifrenin gizliliği Üye'nin sorumluluğundadır. Üye şifresini başkalarıyla paylaşmaz; hesabının izinsiz
+  kullanıldığını düşünürse şifresini değiştirir ve Şirket'e bildirir.</li>
+ <li>Üye, siteyi hukuka ve bu sözleşmeye uygun kullanır; başkası adına üyelik açmaz.</li>
+</ul>
+<h2>Madde 5 – Şirket'in yükümlülükleri</h2>
+<ul>
+ <li>Şirket, şifreyi geri çevrilemez biçimde (özet olarak) saklar; şifrenin kendisini göremez. Şirket şifrenizi
+  WhatsApp, telefon ya da e-postayla hiçbir zaman istemez.</li>
+ <li>Şirket, üyelik bilgilerini <a href="kvkk-aydinlatma-metni.html">KVKK Aydınlatma Metni</a>'nde anlatılan amaçlarla
+  işler; Üye'nin ayrıca onayı olmadan pazarlama iletisi göndermez.</li>
+ <li>Şifresini unutan Üye'ye, kimliği üyelikte kayıtlı telefon numarası üzerinden doğrulandıktan sonra 24 saat
+  geçerli, tek kullanımlık bir şifre yenileme bağlantısı gönderilir.</li>
+</ul>
+<h2>Madde 6 – Siparişler</h2>
+<p>Üyelikle ya da üye olmadan verilen her sipariş, ayrıca o siparişte onaylanan
+ <a href="on-bilgilendirme-formu.html">Ön Bilgilendirme Formu</a> ve
+ <a href="mesafeli-satis-sozlesmesi.html">Mesafeli Satış Sözleşmesi</a>'ne tabidir. Üyelik bu metinlerdeki
+ hakları (cayma hakkı dahil) hiçbir şekilde kısıtlamaz.</p>
+<h2>Madde 7 – Üyeliğin sona ermesi</h2>
+<p>Üye, üyeliğini istediği zaman “Hesabım → Kişisel verilerim” sayfasından ya da Şirket'e yazarak sona erdirebilir.
+ Üyelik silindiğinde üyelik bilgileri silinir; verilen siparişlerin kayıtları yasal saklama süreleri boyunca
+ üyelikten ayrı olarak saklanır. Şirket, gerçeğe aykırı bilgiyle açılan ya da bu sözleşmeye aykırı kullanılan
+ üyeliği, Üye'ye bildirerek askıya alabilir ya da sona erdirebilir; bu durum verilmiş siparişlerden doğan hakları
+ etkilemez.</p>
+<h2>Madde 8 – Değişiklikler</h2>
+<p>Şirket bu sözleşmeyi değiştirirse yeni metin yürürlüğe girmeden önce bu sayfada yayımlanır; değişiklikler
+ ileriye dönük uygulanır. Yeni koşulları kabul etmeyen Üye üyeliğini ücretsiz olarak sona erdirebilir.</p>
+<h2>Madde 9 – Uyuşmazlıklar</h2>
+{UYUSMAZLIK}
+<h2>Madde 10 – Yürürlük</h2>
+<p>Bu sözleşme, Üye'nin üyelik formundaki onay kutusunu işaretleyip üyeliğini oluşturmasıyla kurulur. Onay zamanı ve
+ onaylanan metnin sürümü kaydedilir.</p>
+"""
+
+
 GOVDE = {
     "islem-rehberi": rehber_metni,
     "on-bilgilendirme-formu": obf_metni,
@@ -509,6 +636,7 @@ GOVDE = {
     "gizlilik-ve-guvenlik": guvenlik_metni,
     "kvkk-aydinlatma-metni": kvkk_metni,
     "cerez-politikasi": cerez_metni,
+    "uyelik-sozlesmesi": uyelik_metni,
 }
 
 SABLON = """<!doctype html>

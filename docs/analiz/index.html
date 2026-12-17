@@ -57,6 +57,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .izgara{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .kart{background:linear-gradient(180deg,rgba(18,35,71,.85),rgba(11,22,48,.85));border:1px solid var(--cizgi);border-radius:var(--r);padding:20px;min-width:0}
 .kart.genis{grid-column:1/-1}
+.sifirla{margin-top:18px;padding-top:14px;border-top:1px solid var(--cizgi)}.sifirla h3{font-size:16px;margin-bottom:4px}.sifirla .alt{font-size:12.5px;color:var(--silik);margin-bottom:10px}
+.sf-satir{display:flex;gap:8px}.sf-satir input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--cizgi);background:rgba(255,255,255,.05);color:inherit;font:inherit}
+.sf-satir button,#sifirla-sonuc button,#sifirla-sonuc a{padding:10px 14px;border-radius:10px;border:0;background:#e6c77a;color:#0b1630;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+#sifirla-sonuc{margin-top:10px;font-size:13.5px;line-height:1.6;word-break:break-all}#sifirla-sonuc p{margin-bottom:8px}
+.sd-satir{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--cizgi);font-size:14px}.sd-uyari{color:#f0b37a;font-size:13px;margin-top:8px}
 .kart h2{font-size:21px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
 .kart h2 i{font-style:normal;font-size:18px}
 .kart>p.alt{font-size:13px;color:var(--silik);margin-bottom:14px}
@@ -151,6 +156,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <section class="kart" id="cihaz"></section>
   <section class="kart" id="sayfalar"></section>
   <section class="kart" id="akis-kart"><h2><i>⚡</i>Son hareketler</h2><p class="alt">Sitede en son yapılanlar</p><ul class="akis" id="akis"></ul></section>
+  <section class="kart" id="siparis-kart"><h2><i>🧾</i>Site siparişleri</h2><p class="alt">Siparişler Odoo'ya taslak teklif olarak düşer (Satış → Teklifler)</p><div id="siparis-durum"></div>
+   <form id="sifirla-form" class="sifirla"><h3>Üye şifre sıfırlama</h3><p class="alt">Şifresini unutan üye WhatsApp'tan yazınca: e-postasını girin, kayıtlı telefonu WhatsApp numarasıyla karşılaştırın, bağlantıyı yalnız o numaraya gönderin. Bağlantı 24 saat geçerli, tek kullanımlık.</p>
+    <div class="sf-satir"><input type="email" id="sifirla-eposta" placeholder="uye@ornek.com" required aria-label="Üyenin e-posta adresi"><button type="submit">Bağlantı oluştur</button></div><div id="sifirla-sonuc" aria-live="polite"></div></form></section>
   <section class="kart genis" id="gunluk-kart" hidden></section>
  </div>
  <p class="not">Sayılar 30 saniyede bir kendiliğinden yenilenir. "Kişi" sayıları günlüktür: aynı kişi farklı günlerde ayrı sayılır. Çerez kullanılmaz, kimlik ya da IP saklanmaz.
@@ -190,6 +198,20 @@ async function getir(ilk) {
 }
 function zamanla() { clearInterval(zamanlayici); zamanlayici = setInterval(() => { if (!document.hidden) getir(); }, 30000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && sifre) getir(); });
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'sifirla-form') return;
+  e.preventDefault();
+  const so = $('sifirla-sonuc'); so.textContent = 'Oluşturuluyor…';
+  try {
+    const r = await fetch(API + '/hesap/sifirlama-linki', { method: 'POST', headers: { 'X-Sifre': sifre, 'Content-Type': 'application/json' }, body: JSON.stringify({ eposta: $('sifirla-eposta').value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.hata || 'Oluşturulamadı');
+    const tel = '90' + j.tel.replace(/\D/g, '').replace(/^0/, '');
+    const metin = `Merhaba ${j.ad}, İstanbul Hac Umre Hediyelik üyeliğinizin şifresini yenilemek için bu bağlantıyı açın (24 saat geçerli): ${j.link}`;
+    so.innerHTML = `<p><b>${esc(j.ad)}</b> · kayıtlı telefon <b>${esc(j.tel)}</b></p><p>${esc(j.link)}</p>
+      <a href="https://wa.me/${tel}?text=${encodeURIComponent(metin)}" target="_blank" rel="noopener">WhatsApp'tan ${esc(j.tel)} numarasına gönder</a>`;
+  } catch (err) { so.textContent = err.message; }
+});
 function cikis() { sifre = null; clearInterval(zamanlayici); try { localStorage.removeItem('analiz-sifre'); } catch (e) {} }
 
 $('giris-form').addEventListener('submit', e => { e.preventDefault(); sifre = $('sifre').value.trim(); if (!sifre) return; $('giris-hata').textContent = 'Kontrol ediliyor…'; getir(true).then(zamanla); });
@@ -241,6 +263,13 @@ function ciz(v) {
   $('k-ziyaretci').textContent = say(o.ziyaretci);
   $('k-goruntuleme').textContent = say(o.goruntuleme);
   $('k-wa').textContent = say(WA_OLAYLAR.reduce((t, a) => t + kez(o, a), 0));
+
+  /* site siparişleri */
+  const sp = v.siparis;
+  $('siparis-durum').innerHTML = sp ? `<div class="sd-satir"><span>Toplam sipariş</span><b>${say(sp.toplam)}</b></div>
+    <div class="sd-satir"><span>Son sipariş</span><b>${sp.son ? new Date(sp.son).toLocaleString('tr-TR', {timeZone: 'Europe/Istanbul'}) : '–'}</b></div>
+    ${sp.odooyaYazilmamis ? `<p class="sd-uyari">${say(sp.odooyaYazilmamis)} sipariş Odoo'ya henüz yazılamadı (5 dakikada bir yeniden denenir).</p>` : ''}
+    ${(sp.hatalar || []).map(x => `<p class="sd-uyari">${esc(x.no)}: ${esc(x.odoo_hata)}</p>`).join('')}` : '<p class="alt">Henüz sipariş yok.</p>';
 
   /* Odoo ürün eşitlemesi */
   const ud = $('urun-durum'), u = v.urun;

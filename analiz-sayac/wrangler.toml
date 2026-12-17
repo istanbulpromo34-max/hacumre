@@ -18,6 +18,8 @@ ODOO_URL = "https://isthac.istanbulpromo.com"
 ODOO_DB = "isthac"
 ODOO_KATEGORI = "İSTANBUL HAC UMRE"
 ODOO_DIL = "tr_TR"
+# Kartla ödeme: Vakıf Katılım sanal POS bilgileri gelip 3D adımları eklenince "1" yapın (src/siparis.js)
+KART_AKTIF = "0"
 
 [triggers]
 crons = ["*/5 * * * *"]

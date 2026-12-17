@@ -6,6 +6,8 @@
                 IP + tarayıcı bilgisinden üretilen kısa bir özetle tanınır. Bu yüzden
                 aynı kişi farklı günlerde ayrı ziyaretçi sayılır.
    GET  /urunler  Odoo'dan canlı ürün listesi (ad, fiyat, satış durumu); bkz. urunler.js.
+   POST/GET /siparis  Sitedeki sipariş adımları; bkz. siparis.js.
+   /hesap/…     Site üyeliği (kayıt, giriş, Hesabım); bkz. hesap.js.
    GET  /ozet   /analiz sayfasının verisi. "X-Sifre" başlığı ANALIZ_SIFRE gizli
                 değeriyle eşleşmeli; saatte 10 yanlış denemeden sonra o adres bekletilir.
 
@@ -13,12 +15,16 @@
    ham olaylardan hesaplanır. Böylece D1'in ücretsiz okuma sınırı aşılmaz. */
 
 import { urunlerVer, urunleriTazele, urunDurumu } from './urunler.js';
+import { siparisAl, siparisVer, bekleyenleriGonder, siparisDurumu } from './siparis.js';
+import { hesapIstek } from './hesap.js';
 
 const SITELER = ['https://istanbulhacumre.com', 'https://www.istanbulhacumre.com'];
 /* /ozet'e yerel önizlemeden de bakılabilsin (şifre yine gerekir) */
 const PANEL_KOKENLER = [...SITELER, 'http://127.0.0.1:8765'];
+/* sipariş adımları: site + yerel önizleme (deneme) */
+const SIPARIS_KOKENLER = [...SITELER, 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
-const SAYFALAR = new Set(['Ana sayfa', 'Ürünler', 'Tablolar', 'İletişim', 'Dijital tur']);
+const SAYFALAR = new Set(['Ana sayfa', 'Ürünler', 'Tablolar', 'İletişim', 'Dijital tur', 'Sepet', 'Sipariş', 'Sipariş onayı']);
 const NABIZ = 'Nabız';
 const GORUNTULEME = 'Sayfa görüntülendi';
 const OLAYLAR = new Set([
@@ -29,6 +35,7 @@ const OLAYLAR = new Set([
   'Mekke 1880 videosu başladı', 'Mekke 1880 videosu sonuna kadar izlendi',
   'Canlı yayın açıldı', 'Dijital turda geçen süre',
   "Tur ihtiyaç listesi WhatsApp'tan gönderildi", "WhatsApp'a tıklandı",
+  'Siparişe geçildi', 'Sipariş adımı', 'Sipariş verildi',
 ]);
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pingdom|uptime/i;
 const OZET_SURUM = 2;
@@ -60,7 +67,7 @@ function cors(istek, izinli) {
   const h = { 'Vary': 'Origin' };
   if (k && izinli.includes(k)) {
     h['Access-Control-Allow-Origin'] = k;
-    h['Access-Control-Allow-Headers'] = 'X-Sifre, Content-Type';
+    h['Access-Control-Allow-Headers'] = 'X-Sifre, Content-Type, Authorization';
     h['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
     h['Access-Control-Max-Age'] = '86400';
   }
@@ -233,17 +240,26 @@ async function ozetVer(istek, env) {
     ]);
   }
   const urun = await urunDurumu(env);
-  return json({ aralik, bas, son, bugun, simdi: { toplam: simdiToplam, sayfalar: simdiSayfa }, ozet: toplam, gunluk, akis: akis.results, urun }, 200, h);
+  let siparis = null; try { siparis = await siparisDurumu(env); } catch (e) { /* tablo henüz yoksa */ }
+  return json({ aralik, bas, son, bugun, simdi: { toplam: simdiToplam, sayfalar: simdiSayfa }, ozet: toplam, gunluk, akis: akis.results, urun, siparis }, 200, h);
 }
 
 export default {
   async fetch(istek, env, ctx) {
     const yol = new URL(istek.url).pathname;
-    if (istek.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(istek, PANEL_KOKENLER) });
+    const siparisYolu = yol === '/siparis' || yol.startsWith('/hesap/');
+    if (istek.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(istek, siparisYolu ? SIPARIS_KOKENLER : PANEL_KOKENLER) });
     try {
       if (yol === '/o' && istek.method === 'POST') return await olayKaydet(istek, env);
       if (yol === '/ozet' && istek.method === 'GET') return await ozetVer(istek, env);
       if (yol === '/urunler' && istek.method === 'GET') return await urunlerVer(istek, env, ctx);
+      if (siparisYolu) {
+        const h = cors(istek, SIPARIS_KOKENLER);
+        if (!h['Access-Control-Allow-Origin']) return json({ hata: 'İzin yok.' }, 403, h);
+        if (yol.startsWith('/hesap/')) return await hesapIstek(istek, env, yol, h, json, env.ANALIZ_SIFRE);
+        if (istek.method === 'POST') return await siparisAl(istek, env, ctx, h, json);
+        if (istek.method === 'GET') return await siparisVer(istek, env, h, json);
+      }
     } catch (e) {
       return json({ hata: 'Sunucu hatası' }, 500, cors(istek, PANEL_KOKENLER));
     }
@@ -252,5 +268,6 @@ export default {
   /* her 5 dakikada bir ürünleri Odoo'dan tazele (wrangler.toml → triggers) */
   async scheduled(olay, env, ctx) {
     ctx.waitUntil(urunleriTazele(env));
+    ctx.waitUntil(bekleyenleriGonder(env).catch(() => {}));
   },
 };

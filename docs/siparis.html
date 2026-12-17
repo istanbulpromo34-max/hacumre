@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sipariş · İstanbul Hac Umre Hediyelik</title>
+<meta name="description" content="Teslimat, fatura ve ödeme bilgileriniz. Kartla (3D Secure) ya da Havale/EFT ile güvenli ödeme.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b1630">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="assets/ikon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="assets/ikon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d15c5990-fcad-4725-849d-5ab605a0df60" data-domains="istanbulhacumre.com"></script>
+</head>
+<body class="odeme-sayfa">
+<main id="icerik">
+<header class="kap od-bas">
+ <ol class="adimlar" id="adimlar" aria-label="Sipariş adımları"></ol>
+</header>
+<div class="kap od-izgara">
+<form class="od-ana" id="siparisForm" novalidate>
+
+<section class="od-adim" id="adim-teslimat" aria-labelledby="b-teslimat">
+ <p class="kimlik-satir" id="kimlikSatir"></p>
+ <h2 id="b-teslimat">Teslimat bilgileri</h2>
+ <fieldset><legend>İletişim</legend><div class="alanlar iki">
+  <div class="alan"><label for="f-ad">Ad</label><input id="f-ad" name="ad" type="text" autocomplete="given-name" maxlength="60" required></div>
+  <div class="alan"><label for="f-soyad">Soyad</label><input id="f-soyad" name="soyad" type="text" autocomplete="family-name" maxlength="60" required></div>
+  <div class="alan"><label for="f-tel">Cep telefonu</label><input id="f-tel" name="tel" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="05XX XXX XX XX" maxlength="16" required><small>Siparişiniz ve teslimat için sizi arayabilmemiz için.</small></div>
+  <div class="alan"><label for="f-eposta">E-posta</label><input id="f-eposta" name="eposta" type="email" autocomplete="email" maxlength="120" required><small>Sipariş bilgileri ve faturanız için.</small></div>
+ </div></fieldset>
+ <fieldset><legend>Teslimat yöntemi</legend><div class="secenekler">
+  <label class="secenek"><input type="radio" name="yontem" value="kargo" checked><span><b>Adrese kargo</b><small>Kargo 299 ₺, 10.000 ₺ ve üzeri siparişlerde ücretsiz. Ödemeden sonra en geç 3 iş günü içinde kargoya verilir. Yalnız Türkiye içi.</small></span></label>
+  <label class="secenek"><input type="radio" name="yontem" value="magaza"><span><b>Mağazadan teslim al</b><small>Ücretsiz. Atatürk Mah. Cevherağa Cami Sk. Elif İş Merkezi No: 10-A, Ümraniye / İstanbul (mağazamız) · Her gün 09:00–20:00. Hazır olunca sizi ararız.</small></span></label>
+ </div></fieldset>
+ <fieldset id="adresAlan"><legend>Teslimat adresi</legend><div class="alanlar iki">
+  <div class="alan"><label for="f-il">İl</label><select id="f-il" name="il" data-il autocomplete="address-level1" required><option value="">Seçin</option></select></div>
+  <div class="alan"><label for="f-ilce">İlçe</label><input id="f-ilce" name="ilce" type="text" autocomplete="address-level2" maxlength="60" required></div>
+  <div class="alan genis"><label for="f-adres">Açık adres</label><textarea id="f-adres" name="adres" rows="3" maxlength="300" autocomplete="street-address" placeholder="Mahalle, cadde/sokak, bina no, daire no" required></textarea></div>
+  <div class="alan"><label for="f-posta">Posta kodu (isteğe bağlı)</label><input id="f-posta" name="posta" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10"></div>
+ </div></fieldset>
+ <div class="alan genis"><label for="f-not">Sipariş notu (isteğe bağlı)</label><textarea id="f-not" name="not" rows="2" maxlength="500" placeholder="Teslimatla ilgili eklemek istedikleriniz"></textarea></div>
+ <div class="od-gezinti"><a class="geri" href="sepet.html">← Sepete dön</a><button type="button" class="btn altin" id="teslimatDevam">Fatura bilgilerine geç</button></div>
+</section>
+
+<section class="od-adim" id="adim-fatura" aria-labelledby="b-fatura" hidden>
+ <h2 id="b-fatura">Fatura bilgileri</h2>
+ <fieldset><legend>Fatura türü</legend><div class="secenekler iki">
+  <label class="secenek"><input type="radio" name="ftur" value="bireysel" checked><span><b>Bireysel</b><small>Adınıza e-Arşiv fatura</small></span></label>
+  <label class="secenek"><input type="radio" name="ftur" value="kurumsal"><span><b>Kurumsal</b><small>Şirketiniz adına fatura</small></span></label>
+ </div></fieldset>
+ <div class="alanlar iki" id="bireyselAlan">
+  <div class="alan"><label for="f-fad">Ad soyad</label><input id="f-fad" name="fad" type="text" autocomplete="name" maxlength="120"></div>
+  <div class="alan"><label for="f-tckn">T.C. kimlik no (isteğe bağlı)</label><input id="f-tckn" name="tckn" type="text" inputmode="numeric" maxlength="11" autocomplete="off"><small>Yazmazsanız faturanız T.C. kimlik numarasız düzenlenir.</small></div>
+ </div>
+ <div class="alanlar iki" id="kurumsalAlan" hidden>
+  <div class="alan genis"><label for="f-unvan">Firma unvanı</label><input id="f-unvan" name="unvan" type="text" maxlength="160" autocomplete="organization"></div>
+  <div class="alan"><label for="f-vd">Vergi dairesi</label><input id="f-vd" name="vd" type="text" maxlength="60"></div>
+  <div class="alan"><label for="f-vkn">Vergi numarası</label><input id="f-vkn" name="vkn" type="text" inputmode="numeric" maxlength="11" autocomplete="off"><small>Şahıs şirketlerinde T.C. kimlik numarası.</small></div>
+  <label class="kutucuk genis"><input type="checkbox" name="efatura"><span>e-Fatura mükellefiyim</span></label>
+ </div>
+ <label class="kutucuk" id="ayniSatir"><input type="checkbox" name="ayni" checked><span>Fatura adresim teslimat adresimle aynı</span></label>
+ <fieldset id="faturaAdres" hidden><legend>Fatura adresi</legend><div class="alanlar iki">
+  <div class="alan"><label for="f-fil">İl</label><select id="f-fil" name="fil" data-il><option value="">Seçin</option></select></div>
+  <div class="alan"><label for="f-filce">İlçe</label><input id="f-filce" name="filce" type="text" maxlength="60"></div>
+  <div class="alan genis"><label for="f-fadres">Açık adres</label><textarea id="f-fadres" name="fadres" rows="3" maxlength="300"></textarea></div>
+ </div></fieldset>
+ <div class="od-gezinti"><button type="button" class="geri" data-git="teslimat">← Teslimat bilgileri</button><button type="button" class="btn altin" id="faturaDevam">Ödemeye geç</button></div>
+</section>
+
+<section class="od-adim" id="adim-odeme" aria-labelledby="b-odeme" hidden>
+ <h2 id="b-odeme">Ödeme</h2>
+ <div class="kontrol-ozet" id="kontrolOzet"></div>
+ <fieldset><legend>Ödeme yöntemi</legend><div class="secenekler">
+  <div class="odeme-sec" id="kartAlan">
+   <label class="secenek"><input type="radio" name="odeme" value="kart"><span><b>Kredi kartı / banka kartı</b><small>Visa, Mastercard ve Troy · 3D Secure ile güvenli ödeme</small></span>
+    <span class="kart-logo"><img src="assets/odeme/visa.svg" alt="Visa" width="37" height="12"><img src="assets/odeme/mastercard.svg" alt="Mastercard" width="26" height="16"><img src="assets/odeme/troy.png" alt="Troy" width="31" height="11"></span></label>
+   <div class="kart-icerik">
+    <p class="kart-kapali-not" role="note">Kartla ödeme, Vakıf Katılım sanal POS tanımlanınca bu adımda açılacak. Şimdilik Havale / EFT ile ödeyebilirsiniz.</p>
+    <p class="kart-bilgi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></svg>Siparişi onayladığınızda Vakıf Katılım'ın 3D Secure güvenli ödeme sayfasına yönlendirilirsiniz. Kart bilgilerinizi yalnız bankanın sayfasına girersiniz; kart bilgileriniz sitemize yazılmaz, bize iletilmez ve saklanmaz. Ödeme, bankanızın gönderdiği tek kullanımlık şifreyle onaylanır.</p>
+   </div>
+  </div>
+  <div class="odeme-sec" id="havaleAlan">
+   <label class="secenek"><input type="radio" name="odeme" value="havale" checked><span><b>Havale / EFT</b><small>Sipariş onayından sonra 3 gün içinde Vakıf Katılım hesabımıza</small></span></label>
+   <div class="havale-icerik"><dl><div><dt>Banka</dt><dd>Vakıf Katılım</dd></div><div><dt>Alıcı</dt><dd>İSTANBUL HURMA HAC UMRE MALZEMELERİ SAN. VE TİC. A.Ş.</dd></div>
+    <div><dt>IBAN</dt><dd>TR44 0021 0000 0015 7829 7000 01 <button type="button" class="duz" id="ibanKopyala">Kopyala</button></dd></div>
+    <div><dt>Açıklama</dt><dd>Sipariş numaranız (bir sonraki sayfada verilir)</dd></div></dl>
+    <p>Ödeme 3 gün içinde hesabımıza geçmezse sipariş iptal edilir; size hiçbir yükümlülük doğmaz.</p></div>
+  </div>
+ </div></fieldset>
+
+ <div class="sozlesmeler">
+  <h3>Ön Bilgilendirme Formu</h3>
+  <div class="soz-kutu yasal-metin" id="obfKutu" tabindex="0" aria-label="Ön Bilgilendirme Formu metni"><p>Yükleniyor…</p></div>
+  <label class="kutucuk onay-k"><input type="checkbox" name="obf" required><span><a href="on-bilgilendirme-formu.html" target="_blank">Ön Bilgilendirme Formu</a>'nu okudum; satıcı, ürün, fiyat, ödeme, teslimat ve cayma hakkı hakkında sipariş öncesinde bilgilendirildim.</span></label>
+  <h3>Mesafeli Satış Sözleşmesi</h3>
+  <div class="soz-kutu yasal-metin" id="mssKutu" tabindex="0" aria-label="Mesafeli Satış Sözleşmesi metni"><p>Yükleniyor…</p></div>
+  <label class="kutucuk onay-k"><input type="checkbox" name="mss" required><span><a href="mesafeli-satis-sozlesmesi.html" target="_blank">Mesafeli Satış Sözleşmesi</a>'ni okudum ve kabul ediyorum.</span></label>
+  <p class="kvkk-not">Kişisel verileriniz siparişinizin yerine getirilmesi için <a href="kvkk-aydinlatma-metni.html" target="_blank">KVKK Aydınlatma Metni</a>'nde anlatıldığı şekilde işlenir. Size pazarlama iletisi göndermiyoruz.</p>
+ </div>
+ <p class="odeme-yukumluluk"><b>“Siparişi onayla” düğmesine bastığınızda siparişiniz kesinleşir ve ödeme yükümlülüğü altına girersiniz.</b></p>
+ <div class="od-gezinti son"><button type="button" class="geri" data-git="fatura">← Fatura bilgileri</button><button type="submit" class="btn altin" id="onayDugme">Siparişi onayla</button></div>
+ <p class="onay-durum" id="onayDurum" role="status" aria-live="polite"></p>
+</section>
+</form>
+<aside class="od-ozet" id="ozet" aria-label="Sipariş özeti"></aside>
+</div>
+</main>
+<footer class="sf"></footer>
+<script src="urunler-veri.js"></script>
+<script src="site.js"></script>
+<script src="siparis.js"></script>
+<script>kabuk('siparis');siparisSayfasi();</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bbf4c7b3ec144b1fbc642fa4d0952886"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

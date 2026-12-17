@@ -11,7 +11,7 @@ import { basliklandir, kategori, ANA } from './katalog.js';
 const HARIC_URL = 'https://raw.githubusercontent.com/istanbulpromo34-max/hacumre/main/tools/haric.json';
 const ESKI_SAYILIR = 15 * 60 * 1000; // zamanlanmış görev aksarsa istek kendisi tazeler
 
-async function rpc(env, service, method, args) {
+export async function rpc(env, service, method, args) {
   const r = await fetch(env.ODOO_URL.replace(/\/$/, '') + '/jsonrpc', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: { service, method, args }, id: Date.now() }),
@@ -71,6 +71,16 @@ export async function urunleriTazele(env) {
 export async function urunDurumu(env) {
   const s = await env.DB.prepare('SELECT zaman, hata, hata_zaman, json_array_length(veri) AS adet FROM urun_onbellek WHERE id = 1').first();
   return s ? { guncelleme: s.zaman || null, adet: s.adet || 0, hata: s.hata || null, hataZaman: s.hata_zaman || null } : null;
+}
+
+/* Sipariş tutarı için güncel liste (fiyatlar her zaman sunucudan; sitenin gönderdiğine güvenilmez) */
+export async function guncelUrunler(env) {
+  let s = await env.DB.prepare('SELECT zaman, veri FROM urun_onbellek WHERE id = 1').first();
+  if (!s || !s.veri || Date.now() - s.zaman > ESKI_SAYILIR) {
+    const yeni = await urunleriTazele(env);
+    if (yeni) s = yeni;
+  }
+  return s && s.veri ? JSON.parse(s.veri) : null;
 }
 
 export async function urunlerVer(istek, env, ctx) {

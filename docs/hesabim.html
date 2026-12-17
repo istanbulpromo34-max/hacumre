@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hesabım · İstanbul Hac Umre Hediyelik</title>
+<meta name="description" content="Siparişleriniz ve üyelik bilgileriniz.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b1630">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="assets/ikon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="assets/ikon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d15c5990-fcad-4725-849d-5ab605a0df60" data-domains="istanbulhacumre.com"></script>
+</head>
+<body class="odeme-sayfa">
+<main id="icerik">
+<header class="kap od-bas">
+ <h1>Hesabım</h1><p class="od-alt" id="hosgeldin"></p>
+</header>
+<div class="kap hesap-izgara">
+ <nav class="hesap-menu" aria-label="Hesap menüsü"><a href="#siparislerim">Siparişlerim</a><a href="#bilgilerim">Üyelik bilgilerim</a><a href="#sifre">Şifre değiştir</a><a href="#verilerim">Kişisel verilerim</a><button type="button" class="duz" id="cikis">Çıkış yap</button></nav>
+ <div class="hesap-govde">
+  <section class="g-kart" id="siparislerim"><h2>Siparişlerim</h2><div id="siparisListe"><p>Yükleniyor…</p></div></section>
+  <section class="g-kart" id="bilgilerim"><h2>Üyelik bilgilerim</h2><form id="bilgiForm" novalidate><div class="alanlar iki">
+   <div class="alan"><label for="b-ad">Ad</label><input id="b-ad" name="ad" type="text" autocomplete="given-name" maxlength="60"></div><div class="alan"><label for="b-soyad">Soyad</label><input id="b-soyad" name="soyad" type="text" autocomplete="family-name" maxlength="60"></div>
+   <div class="alan"><label for="b-tel">Cep telefonu</label><input id="b-tel" name="tel" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="16"></div><div class="alan"><label for="b-eposta">E-posta</label><input id="b-eposta" name="eposta" type="email" readonly><small>E-posta adresinizi değiştirmek için bize yazın.</small></div></div>
+   <button type="submit" class="btn altin">Kaydet</button><p class="form-durum" role="status" aria-live="polite"></p></form></section>
+  <section class="g-kart" id="sifre"><h2>Şifre değiştir</h2><form id="sifreForm" novalidate>
+   <div class="alan"><label for="s-eski">Mevcut şifre</label><div class="sifre-kutu"><input id="s-eski" name="eski" type="password" autocomplete="current-password" maxlength="128"><button type="button" class="sifre-goz" aria-pressed="false">Göster</button></div></div>
+   <div class="alanlar iki"><div class="alan"><label for="s-yeni">Yeni şifre</label><div class="sifre-kutu"><input id="s-yeni" name="yeni" type="password" autocomplete="new-password" maxlength="128"><button type="button" class="sifre-goz" aria-pressed="false">Göster</button></div><small>En az 8 karakter; en az bir harf ve bir rakam.</small></div><div class="alan"><label for="s-yeni2">Yeni şifre (tekrar)</label><div class="sifre-kutu"><input id="s-yeni2" name="yeni2" type="password" autocomplete="new-password" maxlength="128"><button type="button" class="sifre-goz" aria-pressed="false">Göster</button></div></div></div>
+   <button type="submit" class="btn altin">Şifreyi değiştir</button><p class="form-durum" role="status" aria-live="polite"></p></form></section>
+  <section class="g-kart" id="verilerim"><h2>Kişisel verilerim</h2>
+   <p>Kişisel verilerinizin nasıl işlendiği <a href="kvkk-aydinlatma-metni.html">KVKK Aydınlatma Metni</a>'nde anlatılır. KVKK'nın 11. maddesindeki haklarınız için <a href="mailto:bilgi@istanbulhacumre.com">bilgi@istanbulhacumre.com</a> adresine yazabilirsiniz. Üyelik koşulları: <a href="uyelik-sozlesmesi.html">Üyelik Sözleşmesi</a>.</p>
+   <form id="silForm" novalidate><h3>Üyeliğimi sil</h3><p>Üyeliğiniz ve giriş bilgileriniz silinir. Verdiğiniz siparişlerin kayıtları, kanunen saklanması gereken süre boyunca (mesafeli satış kayıtları 3 yıl, fatura ve ticari defterler 10 yıl) üyeliğinizden ayrı olarak saklanır.</p>
+    <div class="alan"><label for="x-sifre">Onay için şifreniz</label><div class="sifre-kutu"><input id="x-sifre" name="sifre" type="password" autocomplete="current-password" maxlength="128"><button type="button" class="sifre-goz" aria-pressed="false">Göster</button></div></div>
+    <button type="submit" class="btn cam tehlike">Üyeliğimi sil</button><p class="form-durum" role="status" aria-live="polite"></p></form></section>
+ </div>
+</div>
+</main>
+<footer class="sf"></footer>
+<script src="urunler-veri.js"></script>
+<script src="site.js"></script>
+<script src="siparis.js"></script>
+<script>kabuk('hesap');hesabimSayfasi();</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "bbf4c7b3ec144b1fbc642fa4d0952886"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
