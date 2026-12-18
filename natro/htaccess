@@ -1,0 +1,59 @@
+# istanbulhacumre.com — Natro (cPanel, LiteSpeed) sunucu ayarları.
+# Kaynak: depoda natro/htaccess; guncelle.sh her yayında public_html/.htaccess olarak kopyalar.
+# Sunucuda elle değiştirmeyin, bir sonraki yayında üzerine yazılır.
+
+Options -Indexes
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType application/manifest+json .webmanifest
+  AddType application/json .json
+  AddType video/mp4 .mp4
+  AddType text/javascript .js
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # www → çıplak alan adı
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://istanbulhacumre.com%{REQUEST_URI} [R=301,L]
+
+  # http → https (SSL doğrulaması için .well-known hariç; Cloudflare üzerinden gelen istekte
+  # X-Forwarded-Proto bakılır)
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # gizli dosyalar (.surum, .htaccess vb.) dışarıya verilmez
+  RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+  # GitHub Pages'teki gibi uzantısız adres: /iletisim → iletisim.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Önbellek: sayfalar her açılışta yeniden doğrulanır; js/css bağlantıları yayında damgalandığı
+  # için (?v=commit) 10 dk; görseller fotoğraf robotu aynı adla yenileyebildiği için 1 saat.
+  <FilesMatch "\.(html|json|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=600"
+  </FilesMatch>
+  <FilesMatch "\.(webp|avif|jpe?g|png|gif|svg|ico|mp4|webm|woff2?)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>
