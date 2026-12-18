@@ -216,7 +216,8 @@ async function odooyaGonder(env, no) {
     const [kayit] = await ek('sale.order', 'read', [[soId], ['name', 'amount_total']]);
     try {
       const model = (await ek('ir.model', 'search', [[['model', '=', 'sale.order']]], { limit: 1 }))[0];
-      const tip = (await ek('mail.activity.type', 'search', [[['name', '=', 'Yapılacak']]], { limit: 1 }))[0] || false;
+      /* "Yapılacak" türü: ad dile göre değiştiği için sistem kimliğiyle (mail.mail_activity_data_todo) bulunur */
+      const tip = ((await ek('ir.model.data', 'search_read', [[['module', '=', 'mail'], ['name', '=', 'mail_activity_data_todo']]], { fields: ['res_id'], limit: 1 }))[0] || {}).res_id || false;
       await ek('mail.activity', 'create', [{ res_model_id: model, res_id: soId, activity_type_id: tip, user_id: uid,
         summary: `Site siparişi ${no}: ${r.odeme === 'kart' ? 'kart ödemesini kontrol et' : 'havale bekleniyor'}`,
         date_deadline: gunu(Date.now()).slice(0, 10) }]);
