@@ -130,14 +130,24 @@ def main():
                  "doğru çalışmıyor olabilir; dosyalara dokunulmadı.")
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    veri = {
+        "kategori": KATEGORI,
+        "adet": len(cikti),
+        "fotosuz": sum(1 for u in cikti if not u["fotoVar"]),
+        "urunler": cikti,
+    }
+    # Saatlik çalışır: ürünlerde bir şey değişmediyse eski "guncelleme" zamanı korunur, dosya aynı
+    # kalır ve robot boşuna commit/yayın yapmaz.
+    zaman = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            eski = json.load(f)
+        if {k: v for k, v in eski.items() if k != "guncelleme"} == veri and eski.get("guncelleme"):
+            zaman = eski["guncelleme"]
+    except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError, AttributeError):
+        pass
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({
-            "guncelleme": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "kategori": KATEGORI,
-            "adet": len(cikti),
-            "fotosuz": sum(1 for u in cikti if not u["fotoVar"]),
-            "urunler": cikti,
-        }, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"guncelleme": zaman, **veri}, f, ensure_ascii=False, separators=(",", ":"))
     # Site doğrudan bu betiği okuyor: window.URUNLER dolunca örnek liste devre dışı kalır.
     # "o" (Odoo kimliği) ile site, açılışta canlı ad/fiyatı sayaç servisinden (/urunler) eşler.
     satilan = [u for u in cikti if u["aktif"] and u["satilir"]]

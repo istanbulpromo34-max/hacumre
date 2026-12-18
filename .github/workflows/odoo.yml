@@ -1,13 +1,17 @@
 name: Odoo urunleri
 
-# Hac umre ürünlerini Odoo'dan çeker ve siteye yazar.
+# Hac umre ürünlerini Odoo'dan çeker ve sitenin kayıtlı listesine (urunler-veri.js) yazar.
+# Fiyatlar sitede zaten dakikada bir canlı güncellenir (sayaç servisi /urunler); bu liste sayfanın
+# ilk açılışı, arama motorları ve canlı servis cevap vermezse kullanılır.
+# Değişiklik varsa siteyi kendisi yayınlar; yoksa yayın yapılmaz.
 on:
   workflow_dispatch:
   schedule:
-    - cron: '20 4 * * *'   # her gün 07:20 (İstanbul)
+    - cron: '20 * * * *'   # her saat başını 20 geçe (GitHub zamanlanmış işleri gecikebilir)
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   cek:
@@ -28,6 +32,7 @@ jobs:
         run: python tools/odoo_urunler.py
 
       - name: Depoya yaz
+        id: yaz
         run: |
           if [ -n "$(git status --porcelain docs/data/urunler.json docs/urunler-veri.js)" ]; then
             git config user.name "katalog-bot"
@@ -36,6 +41,14 @@ jobs:
             git commit -m "Odoo ürün listesi güncellendi"
             git pull --rebase --autostash
             git push
+            echo "degisti=1" >> "$GITHUB_OUTPUT"
           else
             echo "Değişiklik yok."
           fi
+
+      # Robotun push'u yayın iş akışını kendiliğinden başlatmaz; yalnız liste değiştiyse yayını başlat.
+      - name: Siteyi yayınla
+        if: steps.yaz.outputs.degisti == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"

@@ -613,7 +613,7 @@ function aramaKlavyesi(gir,hedef){
 }
 
 /* Canlı ürünler: ad, fiyat ve satışta olup olmadığı Odoo'dan gelir (sayaç servisi /urunler; Odoo'ya
-   5 dakikada bir sorulur). Sayfa önce kayıtlı listeyle (urunler-veri.js) hemen açılır; canlı liste
+   dakikada bir sorulur; tarayıcı 30 sn önbellekte tutar). Sayfa önce kayıtlı listeyle (urunler-veri.js) hemen açılır; canlı liste
    gelince URUNLER yerinde güncellenir ve 'urunler-guncel' olayı gider. Odoo'da satıştan kalkan ya da
    silinen ürün siteden düşer; Odoo'ya yeni eklenen ürün, stüdyo fotoğrafı gelene dek kategori
    görseliyle görünür. Servis cevap vermez ya da liste şüpheli kısa gelirse kayıtlı liste kalır. */

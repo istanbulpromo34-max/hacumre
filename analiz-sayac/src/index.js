@@ -265,9 +265,11 @@ export default {
     }
     return new Response('İstanbul Hac Umre sayacı', { status: 404 });
   },
-  /* her 5 dakikada bir ürünleri Odoo'dan tazele (wrangler.toml → triggers) */
+  /* her dakika ürünleri Odoo'dan tazele (wrangler.toml → triggers); Odoo'ya yazılamamış siparişler
+     ise 5 dakikada bir yeniden denenir (6 deneme hakkı yaklaşık yarım saate yayılsın diye) */
   async scheduled(olay, env, ctx) {
     ctx.waitUntil(urunleriTazele(env));
-    ctx.waitUntil(bekleyenleriGonder(env).catch(() => {}));
+    if (new Date(olay.scheduledTime || Date.now()).getUTCMinutes() % 5 === 0)
+      ctx.waitUntil(bekleyenleriGonder(env).catch(() => {}));
   },
 };

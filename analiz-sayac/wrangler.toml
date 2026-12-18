@@ -22,4 +22,4 @@ ODOO_DIL = "tr_TR"
 KART_AKTIF = "0"
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["* * * * *"]   # her dakika: ürün fiyatları Odoo'dan (bkz. src/index.js scheduled)

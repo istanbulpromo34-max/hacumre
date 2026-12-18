@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   workflow_run:
     workflows:
-      - Odoo urunleri
+      # "Odoo urunleri" burada yok: saatte bir çalışır, yalnız liste değişince yayını kendisi başlatır
       - Katalog senkronu
       - Google puanini guncelle
       - Foto temizle

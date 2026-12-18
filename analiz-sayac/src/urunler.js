@@ -1,7 +1,7 @@
 /* Canlı ürün listesi: Odoo'daki "İSTANBUL HAC UMRE" kategorisi (tools/odoo_urunler.py'nin canlı eşi).
 
    GET /urunler  → {guncelleme, eski, urunler: [{o, ad, kod, fiyat, kat, satis}]}
-   Liste her 5 dakikada bir zamanlanmış görevle Odoo'dan tazelenir ve D1'de saklanır; istekler
+   Liste her dakika zamanlanmış görevle Odoo'dan tazelenir ve D1'de saklanır; istekler
    Odoo'yu beklemez. Odoo'ya ulaşılamazsa son alınan liste "eski: true" ile verilmeye devam eder
    ve hata /analiz'de görünür. tools/haric.json'daki ürünler (siteye çıkmaması istenenler) düşülür.
 
@@ -89,7 +89,7 @@ export async function urunlerVer(istek, env, ctx) {
     const yeni = await urunleriTazele(env);
     if (yeni) s = yeni;
   }
-  const h = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=60' };
+  const h = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=30' };
   if (!s || !s.veri) return new Response('{"hata":"Ürünler şu an alınamadı"}', { status: 503, headers: h });
   const eski = Date.now() - s.zaman > ESKI_SAYILIR;
   return new Response(`{"guncelleme":${s.zaman},"eski":${eski},"urunler":${s.veri}}`, { headers: h });
