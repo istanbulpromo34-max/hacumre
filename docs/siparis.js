@@ -27,7 +27,7 @@ function adimCiz(el,aktif,tamamlanan){
 }
 
 /* ---------- güvenli ödeme şeridi ---------- */
-const GUVEN_HTML=`<ul class="guven">
+const GUVEN_HTML=`<ul class="sp-guven">
  <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>256 bit SSL ile şifreli bağlantı</li>
  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></svg>${ODEME_AYAR.kartAktif?'3D Secure ile güvenli kart ödemesi':'Havale / EFT ile ödeme · kartla ödeme yakında'}</li>
  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>14 gün içinde cayma hakkı</li>
@@ -64,7 +64,7 @@ function sepetSayfasi(){
    <em class="sp-tutar">${u.fiyat>0?TL2(u.fiyat*n):''}</em></li>`).join('')}</ul>
    ${fiyatsiz.length?`<p class="od-uyari">Fiyatı belirlenmemiş ürün sepetinizde: ${fiyatsiz.map(({u})=>kac(u.ad)).join(', ')}. Bu ürünleri çıkarın ya da WhatsApp'tan sorun.</p>`:''}
    <p class="sp-not">Fiyatlara KDV dahildir. Sitede gösterilen fiyat, siparişinizde uygulanan fiyattır. Gönderim yalnız Türkiye içi adreslere yapılır.</p>
-   <div class="sp-alt"><a class="geri" href="urunler.html">← Alışverişe devam et</a><button type="button" class="btn cam wa-sor" id="waSor">${WA_SVG}WhatsApp'tan sor</button></div>`;
+   <div class="sp-alt"><a class="sp-geri" href="urunler.html">← Alışverişe devam et</a><button type="button" class="btn cam wa-sor" id="waSor">${WA_SVG}WhatsApp'tan sor</button></div>`;
   O.innerHTML=ozetHTML(false,{duzenle:false})+
    `<a class="btn altin genis ${fiyatsiz.length?'pasif':''}" href="siparis.html" id="devam"${fiyatsiz.length?' aria-disabled="true"':''}>Siparişi tamamla</a>
    <p class="oz-bilgi">Sonraki adımda üye girişi yapabilir ya da üye olmadan devam edebilirsiniz; ardından teslimat ve fatura bilgilerinizi girersiniz. Kargo ${TL2(YASAL.kargo)}; ${TL2(YASAL.ucretsizSinir)} ve üzeri siparişlerde ve mağazadan teslimde ücretsiz.</p>`+GUVEN_HTML;

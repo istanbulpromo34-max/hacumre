@@ -18,7 +18,7 @@
 <body class="odeme-sayfa">
 <main id="icerik">
 <header class="kap od-bas">
- <ol class="adimlar" id="adimlar" aria-label="Sipariş adımları"></ol>
+ <ol class="sp-adimlar" id="adimlar" aria-label="Sipariş adımları"></ol>
 </header>
 <div class="kap od-izgara">
 <form class="od-ana" id="siparisForm" novalidate>
@@ -43,7 +43,7 @@
   <div class="alan"><label for="f-posta">Posta kodu (isteğe bağlı)</label><input id="f-posta" name="posta" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10"></div>
  </div></fieldset>
  <div class="alan genis"><label for="f-not">Sipariş notu (isteğe bağlı)</label><textarea id="f-not" name="not" rows="2" maxlength="500" placeholder="Teslimatla ilgili eklemek istedikleriniz"></textarea></div>
- <div class="od-gezinti"><a class="geri" href="sepet.html">← Sepete dön</a><button type="button" class="btn altin" id="teslimatDevam">Fatura bilgilerine geç</button></div>
+ <div class="od-gezinti"><a class="sp-geri" href="sepet.html">← Sepete dön</a><button type="button" class="btn altin" id="teslimatDevam">Fatura bilgilerine geç</button></div>
 </section>
 
 <section class="od-adim" id="adim-fatura" aria-labelledby="b-fatura" hidden>
@@ -68,7 +68,7 @@
   <div class="alan"><label for="f-filce">İlçe</label><input id="f-filce" name="filce" type="text" maxlength="60"></div>
   <div class="alan genis"><label for="f-fadres">Açık adres</label><textarea id="f-fadres" name="fadres" rows="3" maxlength="300"></textarea></div>
  </div></fieldset>
- <div class="od-gezinti"><button type="button" class="geri" data-git="teslimat">← Teslimat bilgileri</button><button type="button" class="btn altin" id="faturaDevam">Ödemeye geç</button></div>
+ <div class="od-gezinti"><button type="button" class="sp-geri" data-git="teslimat">← Teslimat bilgileri</button><button type="button" class="btn altin" id="faturaDevam">Ödemeye geç</button></div>
 </section>
 
 <section class="od-adim" id="adim-odeme" aria-labelledby="b-odeme" hidden>
@@ -102,7 +102,7 @@
   <p class="kvkk-not">Kişisel verileriniz siparişinizin yerine getirilmesi için <a href="kvkk-aydinlatma-metni.html" target="_blank">KVKK Aydınlatma Metni</a>'nde anlatıldığı şekilde işlenir. Size pazarlama iletisi göndermiyoruz.</p>
  </div>
  <p class="odeme-yukumluluk"><b>“Siparişi onayla” düğmesine bastığınızda siparişiniz kesinleşir ve ödeme yükümlülüğü altına girersiniz.</b></p>
- <div class="od-gezinti son"><button type="button" class="geri" data-git="fatura">← Fatura bilgileri</button><button type="submit" class="btn altin" id="onayDugme">Siparişi onayla</button></div>
+ <div class="od-gezinti son"><button type="button" class="sp-geri" data-git="fatura">← Fatura bilgileri</button><button type="submit" class="btn altin" id="onayDugme">Siparişi onayla</button></div>
  <p class="onay-durum" id="onayDurum" role="status" aria-live="polite"></p>
 </section>
 </form>

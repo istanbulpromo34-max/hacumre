@@ -552,22 +552,22 @@ footer.sf .f-kunye{margin:0;font-size:12.5px;line-height:1.7;opacity:.6}
 .od-bas h1{font-size:clamp(30px,3.6vw,46px);line-height:1.1;margin:22px 0 8px;color:var(--fil)}
 .od-alt{font-size:16px;line-height:1.6;color:rgba(234,230,220,.75);max-width:680px}
 /* adım çubuğu */
-.adimlar{list-style:none;display:flex;align-items:flex-start;gap:0;counter-reset:a;max-width:760px}
-.adimlar li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13.5px;color:rgba(234,230,220,.55);min-width:0}
-.adimlar li::before{content:"";position:absolute;top:17px;right:50%;width:100%;height:2px;background:rgba(255,255,255,.12);z-index:0}
-.adimlar li:first-child::before{display:none}
-.adimlar li.on::before,.adimlar li.bitti::before{background:linear-gradient(90deg,var(--k-altin),var(--k-altin2))}
-.adimlar li>a,.adimlar li>i{position:relative;z-index:1}
-.adimlar a{display:flex;flex-direction:column;align-items:center;color:inherit}
-.adimlar i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;font-weight:700;font-size:14.5px;background:#0f1d3d;border:2px solid rgba(255,255,255,.18);color:rgba(234,230,220,.7);margin-bottom:7px}
-.adimlar a i+span,.adimlar li>i+span{white-space:nowrap}
-.adimlar i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.adimlar li.on{color:var(--fil);font-weight:600}
-.adimlar li.on i{background:var(--altin-firca);border-color:var(--k-altin2);color:var(--k-lac);box-shadow:0 0 0 5px rgba(201,162,75,.18)}
-.adimlar li.bitti{color:rgba(234,230,220,.82)}
-.adimlar li.bitti i{background:rgba(201,162,75,.18);border-color:var(--k-altin);color:var(--k-altin2)}
-@media (hover:hover){.adimlar li.bitti a:hover span{text-decoration:underline}}
-@media(max-width:560px){.adimlar li{font-size:11.5px}.adimlar i{width:30px;height:30px;font-size:13px}.adimlar li::before{top:14px}}
+.sp-adimlar{list-style:none;display:flex;align-items:flex-start;gap:0;counter-reset:a;max-width:760px}
+.sp-adimlar li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13.5px;color:rgba(234,230,220,.55);min-width:0}
+.sp-adimlar li::before{content:"";position:absolute;top:17px;right:50%;width:100%;height:2px;background:rgba(255,255,255,.12);z-index:0}
+.sp-adimlar li:first-child::before{display:none}
+.sp-adimlar li.on::before,.sp-adimlar li.bitti::before{background:linear-gradient(90deg,var(--k-altin),var(--k-altin2))}
+.sp-adimlar li>a,.sp-adimlar li>i{position:relative;z-index:1}
+.sp-adimlar a{display:flex;flex-direction:column;align-items:center;color:inherit}
+.sp-adimlar i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;font-weight:700;font-size:14.5px;background:#0f1d3d;border:2px solid rgba(255,255,255,.18);color:rgba(234,230,220,.7);margin-bottom:7px}
+.sp-adimlar a i+span,.sp-adimlar li>i+span{white-space:nowrap}
+.sp-adimlar i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sp-adimlar li.on{color:var(--fil);font-weight:600}
+.sp-adimlar li.on i{background:var(--altin-firca);border-color:var(--k-altin2);color:var(--k-lac);box-shadow:0 0 0 5px rgba(201,162,75,.18)}
+.sp-adimlar li.bitti{color:rgba(234,230,220,.82)}
+.sp-adimlar li.bitti i{background:rgba(201,162,75,.18);border-color:var(--k-altin);color:var(--k-altin2)}
+@media (hover:hover){.sp-adimlar li.bitti a:hover span{text-decoration:underline}}
+@media(max-width:560px){.sp-adimlar li{font-size:11.5px}.sp-adimlar i{width:30px;height:30px;font-size:13px}.sp-adimlar li::before{top:14px}}
 /* iki sütunlu düzen */
 .od-izgara{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start;padding-bottom:70px}
 .od-ana{min-width:0}
@@ -594,8 +594,8 @@ footer.sf .f-kunye{margin:0;font-size:12.5px;line-height:1.7;opacity:.6}
 .sp-not{font-size:14.5px;line-height:1.6;color:rgba(234,230,220,.72);margin-top:16px}
 .sp-alt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
 @media(max-width:600px){.sp-satir{grid-template-columns:68px minmax(0,1fr);gap:10px 14px}.sp-satir img{width:68px;height:68px}.sp-adet{grid-column:2}.sp-tutar{grid-column:2;text-align:left;min-width:0}}
-.geri{background:none;border:0;color:rgba(234,230,220,.8);font:500 15px 'Hanken Grotesk';cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(234,230,220,.3)}
-@media (hover:hover){.geri:hover{color:var(--fil)}}
+.sp-geri{background:none;border:0;color:rgba(234,230,220,.8);font:500 15px 'Hanken Grotesk';cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(234,230,220,.3)}
+@media (hover:hover){.sp-geri:hover{color:var(--fil)}}
 .od-bos{text-align:center;padding:30px 10px}.od-bos p{font-size:17px;margin-bottom:18px;line-height:1.6}
 .od-uyari{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(240,179,122,.12);border:1px solid rgba(240,179,122,.4);color:#f6cfa6;font-size:14.5px;line-height:1.55}
 /* özet */
@@ -617,9 +617,9 @@ footer.sf .f-kunye{margin:0;font-size:12.5px;line-height:1.7;opacity:.6}
 .btn.genis{width:100%}
 .btn.pasif{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
 .oz-bilgi{font-size:14px;line-height:1.55;color:rgba(234,230,220,.7);margin-top:12px}
-.guven{list-style:none;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:9px}
-.guven li{display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(234,230,220,.82)}
-.guven svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--k-altin2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sp-guven{list-style:none;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:9px}
+.sp-guven li{display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(234,230,220,.82)}
+.sp-guven svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--k-altin2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .od-ozet .logolar,.on-sayfa .logolar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 14px;margin-top:16px;padding:12px;border-radius:14px;background:#fff}
 .logolar img{height:20px;width:auto}.logolar img.mc{height:24px}
 /* form */
@@ -688,7 +688,7 @@ footer.sf .f-kunye{margin:0;font-size:12.5px;line-height:1.7;opacity:.6}
 .odeme-yukumluluk{font-size:16.5px;line-height:1.55;margin:20px 0 6px;padding:14px 16px;border-radius:14px;background:rgba(201,162,75,.12);border:1px solid rgba(201,162,75,.4);color:var(--fil)}
 .od-gezinti{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
 .od-gezinti .btn{min-width:240px}
-@media(max-width:560px){.od-gezinti{flex-direction:column-reverse;align-items:stretch}.od-gezinti .btn{min-width:0;width:100%}.od-gezinti .geri{text-align:center}}
+@media(max-width:560px){.od-gezinti{flex-direction:column-reverse;align-items:stretch}.od-gezinti .btn{min-width:0;width:100%}.od-gezinti .sp-geri{text-align:center}}
 .onay-durum{font-size:15.5px;line-height:1.55;margin-top:12px;min-height:1em}
 .onay-durum.hata{color:#ffb4a2}
 .btn.bekle{opacity:.7;pointer-events:none}
@@ -751,7 +751,7 @@ footer.sf .f-kunye{margin:0;font-size:12.5px;line-height:1.7;opacity:.6}
 .od-yukleniyor{text-align:center;padding:60px 0;font-size:16px;color:rgba(234,230,220,.7)}
 /* yazdırma: sözleşme ve sipariş özeti kâğıtta okunur olsun */
 @media print{
-.nav,.mlogo,.mhesap,.sepetbtn,.cekmece,footer,.alt,.adimlar,.on-dugmeler,.on-alt,.cerez-bilgi,.icerige-gec{display:none!important}
+.nav,.mlogo,.mhesap,.sepetbtn,.cekmece,footer,.alt,.sp-adimlar,.on-dugmeler,.on-alt,.cerez-bilgi,.icerige-gec{display:none!important}
 body,.odeme-sayfa{background:#fff!important;color:#000!important}
 .on-kutu,.g-kart,.od-ozet,.on-soz{background:none!important;border:1px solid #999!important;color:#000!important;box-shadow:none!important}
 .on-kutu *,.on-soz *,.yasal-metin,.yasal-metin *{color:#000!important}
