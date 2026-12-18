@@ -78,7 +78,14 @@ fi
 
 RSYNC="$(command -v rsync || true)"
 rm -rf "$HAZIR"; mkdir -p "$HAZIR"
-if [ -n "$RSYNC" ]; then "$RSYNC" -a "$KAYNAK/docs/" "$HAZIR/"; else cp -a "$KAYNAK/docs/." "$HAZIR/"; fi
+# hazır kopya dosyaları kopyalamaz, sabit bağlantı (hard link) kurar: yer ve zaman harcamaz.
+# Damgalanan html dosyaları sed -i ile yeniden yazıldığı için bağlantı kopar, depodaki asılları bozulmaz.
+if ! cp -al "$KAYNAK/docs/." "$HAZIR/" 2>/dev/null; then
+  rm -rf "$HAZIR"; mkdir -p "$HAZIR"
+  if [ -n "$RSYNC" ]; then "$RSYNC" -a "$KAYNAK/docs/" "$HAZIR/"; else cp -a "$KAYNAK/docs/." "$HAZIR/"; fi
+fi
+# git yokken tar.gz'deki her dosyanın tarihi commit tarihi olur; o zaman rsync içeriğe bakarak karşılaştırsın
+KARSILASTIR=""; [ -z "$GIT" ] && KARSILASTIR="--checksum"
 
 V="${YENI:0:8}"
 for d in site.css site.js yorumlar.js urunler-veri.js tablo-veri.js hava.js; do
@@ -93,7 +100,7 @@ echo "$YENI" > "$HAZIR/.surum"
 # cPanel'in kendi dosyalarına (.well-known: SSL doğrulaması, cgi-bin) dokunulmaz.
 mkdir -p "$HEDEF"
 if [ -n "$RSYNC" ]; then
-  "$RSYNC" -a --delete --delay-updates \
+  "$RSYNC" -a $KARSILASTIR --delete --delay-updates \
     --exclude='/.well-known/' --exclude='/cgi-bin/' --exclude='/.user.ini' --exclude='/php.ini' --exclude='/error_log' \
     "$HAZIR/" "$HEDEF/" || { not "HATA: rsync"; exit 1; }
 else
