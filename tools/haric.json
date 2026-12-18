@@ -434,6 +434,34 @@
    "id": "16569",
    "kod": "16569",
    "ad": "Tobbaş Takke"
+  },
+  {
+   "odooId": 11120,
+   "id": "27191",
+   "kod": "27191",
+   "ad": "Footmes Çorap Mest 36- 38 No",
+   "not": "2026-12-18 kullanici istegiyle siteden kaldirildi; Odoo satis noktasinda kaliyor"
+  },
+  {
+   "odooId": 11119,
+   "id": "27190",
+   "kod": "27190",
+   "ad": "Footmes Çorap Mest 39- 41 No",
+   "not": "2026-12-18 kullanici istegiyle siteden kaldirildi; Odoo satis noktasinda kaliyor"
+  },
+  {
+   "odooId": 11121,
+   "id": "27192",
+   "kod": "27192",
+   "ad": "Footmes Çorap Mest 42- 44 No",
+   "not": "2026-12-18 kullanici istegiyle siteden kaldirildi; Odoo satis noktasinda kaliyor"
+  },
+  {
+   "odooId": 11118,
+   "id": "27189",
+   "kod": "27189",
+   "ad": "Footmes Çorap Mest 45-47 No",
+   "not": "2026-12-18 kullanici istegiyle siteden kaldirildi; Odoo satis noktasinda kaliyor"
   }
  ]
 }
