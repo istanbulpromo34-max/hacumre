@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E1B3A">
+<link rel="manifest" href="uygulama.webmanifest">
+<link rel="icon" href="simge-192.png">
+<link rel="apple-touch-icon" href="simge-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuma">
+<title>Hayırlı Cumalar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#0E1B3A;color:#F6EFE2;font:500 17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+h1{font-size:19px;margin:0;text-align:center;color:#E3C48E}
+#durum{margin:2px 0 0;text-align:center;font-size:15px;color:#C9CEDB}
+#cerceve{display:flex;justify-content:center}
+#gorsel{display:block;width:auto;max-width:100%;height:auto;max-height:max(300px,calc(100dvh - 312px));border-radius:14px}
+.dugmeler{display:grid;gap:10px;margin-top:auto}
+button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:1px solid #C2A26B;border-radius:14px;background:transparent;color:#F6EFE2;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.75}button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#wa{background:#13803D;border-color:#13803D;color:#fff}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bilgi{min-height:22px;margin:0;text-align:center;font-size:15px;color:#E3C48E}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="baslik">Hayırlı Cumalar</h1><p id="durum">Yükleniyor…</p></header>
+<div id="cerceve"><img id="gorsel" alt="" hidden></div>
+<p id="bilgi" role="status" aria-live="polite"></p>
+<div class="dugmeler">
+<button id="wa" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 9c0 3.5 2.5 6 6 6"/></svg>WhatsApp'ta paylaş</button>
+<button id="kopya" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Resmi kopyala</button>
+<button id="indir" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Galeriye indir</button>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i), dugmeler=['wa','kopya','indir'].map($);
+const GUN=864e5, UA=navigator.userAgent;
+const iOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const mobil=iOS||/Android/.test(UA);
+const liste=/*VERI*/[{"cuma": "2027-01-01", "dosya": "gorsel/2027-01-01-5ab9ca.jpg", "kaynak": "Müsned-i Ebû Ya‘lâ"}, {"cuma": "2027-01-08", "dosya": "gorsel/2027-01-08-6de2c2.jpg", "kaynak": "Süyûtî, el-Câmiu’s-Sağîr"}, {"cuma": "2027-01-15", "dosya": "gorsel/2027-01-15-2eb158.jpg", "kaynak": "Sünen-i Tirmizî"}, {"cuma": "2027-01-22", "dosya": "gorsel/2027-01-22-4b6edc.jpg", "kaynak": "Süyûtî, el-Câmiu’s-Sağîr"}, {"cuma": "2027-01-29", "dosya": "gorsel/2027-01-29-6a4f2e.jpg", "kaynak": "Sünen-i Tirmizî"}, {"cuma": "2027-02-05", "dosya": "gorsel/2027-02-05-a911e8.jpg", "kaynak": "Sahîh-i Buhârî"}, {"cuma": "2027-02-12", "dosya": "gorsel/2027-02-12-35b06a.jpg", "kaynak": "Müsnedü’l-Bezzâr"}, {"cuma": "2027-02-19", "dosya": "gorsel/2027-02-19-f5e485.jpg", "kaynak": "Beyhakî, Şuabü’l-Îmân"}, {"cuma": "2027-02-26", "dosya": "gorsel/2027-02-26-b48355.jpg", "kaynak": "Beyhakî, Şuabü’l-Îmân"}, {"cuma": "2027-03-05", "dosya": "gorsel/2027-03-05-4a958f.jpg", "kaynak": "Beyhakî, Şuabü’l-Îmân"}, {"cuma": "2027-03-12", "dosya": "gorsel/2027-03-12-4b2687.jpg", "kaynak": "Müsnedü’l-Hâris"}, {"cuma": "2027-03-19", "dosya": "gorsel/2027-03-19-716152.jpg", "kaynak": "Müttefekun Aleyh"}, {"cuma": "2027-03-26", "dosya": "gorsel/2027-03-26-513425.jpg", "kaynak": "Sünen-i Ebû Dâvûd"}]/*SON*/;
+let secili=null,jpg=null,png=null;
+// Her görsel, cumasından önceki perşembe 13.00'te (Türkiye saati) açılır.
+const acilis=k=>Date.parse(k.cuma+'T13:00:00+03:00')-GUN;
+const bitis=k=>Date.parse(k.cuma+'T23:59:59+03:00');
+const tarih=s=>new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}).format(new Date(s+'T12:00:00+03:00'));
+const bilgi=m=>$('bilgi').textContent=m;
+async function ciz(simdi=Date.now()){
+  const k=liste.filter(x=>acilis(x)<=simdi).sort((a,b)=>a.cuma<b.cuma?1:-1)[0];
+  if(!k){$('durum').textContent='Görsel perşembe 13.00\'te burada olacak.';return}
+  $('durum').textContent=simdi<=bitis(k)?tarih(k.cuma)+' Cuma':tarih(k.cuma)+' görseli. Yenisi perşembe 13.00\'te.';
+  if(secili&&secili.cuma===k.cuma)return;
+  secili=k;jpg=png=null;dugmeler.forEach(b=>b.disabled=true);bilgi('');
+  const r=await fetch(k.dosya);if(!r.ok)throw 0;
+  const b=await r.blob();if(!secili||secili.cuma!==k.cuma)return;
+  jpg=new File([b],'hayirli-cumalar-'+k.cuma+'.jpg',{type:'image/jpeg'});
+  const g=$('gorsel');g.src=URL.createObjectURL(b);g.alt='Hayırlı Cumalar görseli, '+k.kaynak;g.hidden=false;
+  await g.decode();
+  const c=document.createElement('canvas');c.width=g.naturalWidth;c.height=g.naturalHeight;c.getContext('2d').drawImage(g,0,0);
+  png=await new Promise(t=>c.toBlob(t,'image/png'));
+  dugmeler.forEach(b=>b.disabled=false);
+}
+const paylasilir=()=>!!(navigator.canShare&&navigator.canShare({files:[jpg]}));
+async function paylas(){try{await navigator.share({files:[jpg]});return true}catch(e){return e.name==='AbortError'}}
+function dosyaIndir(){const a=document.createElement('a');a.href=URL.createObjectURL(jpg);a.download=jpg.name;document.body.append(a);a.click();a.remove()}
+async function kopyala(){await navigator.clipboard.write([new ClipboardItem({'image/png':png})])}
+$('wa').onclick=async()=>{
+  bilgi('');
+  if(mobil&&paylasilir()){bilgi('Açılan listeden WhatsApp\'ı seç.');if(await paylas()){bilgi('');return}}
+  const p=mobil?null:window.open('about:blank','_blank');
+  try{await kopyala();bilgi('Resim kopyalandı. WhatsApp\'ta sohbete yapıştır.')}catch(e){dosyaIndir();bilgi('Resim indirildi. WhatsApp\'ta sohbete ekle.')}
+  if(p)p.location='https://web.whatsapp.com/';else location.href='whatsapp://send';
+};
+$('kopya').onclick=async()=>{try{await kopyala();bilgi('Resim kopyalandı.')}catch(e){bilgi('Bu tarayıcı kopyalamaya izin vermedi. Resme basılı tutup kopyala.')}};
+$('indir').onclick=async()=>{
+  if(iOS&&paylasilir()){bilgi('Açılan listeden "Görüntüyü Kaydet"i seç.');if(await paylas())return}
+  dosyaIndir();bilgi('Resim indirildi.');
+};
+async function yukle(){try{await ciz()}catch(e){secili=null;$('durum').textContent='Görsel yüklenemedi. İnternete bağlanıp sayfayı yenile.'}}
+// Bütün haftaların görselleri telefona bir kez iner; sonra internetsiz de çalışır.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+yukle();document.addEventListener('visibilitychange',()=>{if(!document.hidden)yukle()});
+setInterval(yukle,60000);
+</script>
+</body>
+</html>
